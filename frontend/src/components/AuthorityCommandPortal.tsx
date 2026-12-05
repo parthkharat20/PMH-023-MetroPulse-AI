@@ -21,6 +21,7 @@ import {
 } from 'recharts';
 import { api } from '../api/client';
 import { GrievanceItem } from '../types/metro';
+import { ThreeCoachVisualizer } from './MetroVisuals';
 
 interface Props {
   mode: 'METRO_ADMIN' | 'GRIEVANCE_ADMIN';
@@ -241,6 +242,11 @@ export const AuthorityCommandPortal: React.FC<Props> = ({ mode, grievances, onRe
                 <span className="font-mono text-sm font-bold text-blue-900">{String(stepHour).padStart(2, '0')}:00</span>
               </div>
             </div>
+
+            <ThreeCoachVisualizer
+              loadPct={Math.max(...stepwiseData.steps.map((s: any) => s.load_pct), 25)}
+              label={`Peak Train Load at ${stepwiseData.label}`}
+            />
 
             <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2">
               {stepwiseData.steps.map((st: any) => (
