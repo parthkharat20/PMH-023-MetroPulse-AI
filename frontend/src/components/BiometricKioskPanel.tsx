@@ -36,6 +36,7 @@ export const BiometricKioskPanel: React.FC<Props> = ({
 }) => {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const qrCardRef = useRef<HTMLDivElement | null>(null);
   const [cameraActive, setCameraActive] = useState(false);
   const [capturedB64, setCapturedB64] = useState<string>('');
   const [consentChecked, setConsentChecked] = useState(false);
@@ -44,6 +45,16 @@ export const BiometricKioskPanel: React.FC<Props> = ({
   const [eventType, setEventType] = useState<'CHECK_IN' | 'CHECK_OUT'>('CHECK_IN');
   const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [generatedQrPass, setGeneratedQrPass] = useState<{
+    token: string;
+    qrValue: string;
+    stationName: string;
+    eventType: 'CHECK_IN' | 'CHECK_OUT';
+    eventId?: string;
+    generatedAt: string;
+    routeLabel: string;
+    verified: boolean;
+  } | null>(null);
 
   const activeJourney = journeys.find((j) =>
     eventType === 'CHECK_OUT' ? j.status === 'CHECKED_IN' : j.status === 'CONFIRMED',
@@ -154,6 +165,36 @@ export const BiometricKioskPanel: React.FC<Props> = ({
   const handleVerifyGate = async (method: 'FACE' | 'QR' | 'ASSISTED') => {
     setBusy(true);
     setStatusMsg(null);
+    const fallbackToken =
+      activeJourney?.qr_token ||
+      `MC-QR-${user.user_id.replace(/^usr_/, '').toUpperCase()}-${Date.now().toString(36).slice(-4).toUpperCase()}`;
+    const stationName = stations.find((s) => s.station_id === stationId)?.station_name || stationId;
+    const routeLabel = activeJourney
+      ? `${activeJourney.origin_name} → ${activeJourney.dest_name}`
+      : 'Unscheduled Walk-In Gate Pass';
+
+    const showGeneratedQr = (verified: boolean, eventId?: string) => {
+      const now = new Date();
+      setGeneratedQrPass({
+        token: fallbackToken,
+        qrValue: JSON.stringify({
+          pass: fallbackToken,
+          ...(eventId ? { event_id: eventId } : {}),
+          user_id: user.user_id,
+          station_id: stationId,
+          event_type: eventType,
+          issued_at: now.toISOString(),
+        }),
+        stationName,
+        eventType,
+        eventId,
+        generatedAt: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        routeLabel,
+        verified,
+      });
+      setTimeout(() => qrCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+    };
+
     try {
       const payload = {
         idempotency_key: `gate-${user.user_id}-${eventType}-${Date.now()}`,
@@ -162,7 +203,7 @@ export const BiometricKioskPanel: React.FC<Props> = ({
         station_id: stationId,
         verification_method: method,
         image_base64: method === 'FACE' ? capturedB64 : null,
-        qr_token: method === 'QR' ? activeJourney?.qr_token || 'MC-QR-DEMO' : null,
+        qr_token: method === 'QR' ? fallbackToken : null,
       };
       const res = eventType === 'CHECK_IN' ? await api.checkIn(payload) : await api.checkOut(payload);
       if (res.verification_status === 'VERIFIED') {
@@ -171,11 +212,17 @@ export const BiometricKioskPanel: React.FC<Props> = ({
           type: 'ok',
           text: `${eventType} VERIFIED via ${res.verification_method} (${res.adapter_label}, conf ${res.match_confidence})${extra}`,
         });
+        if (method === 'QR') {
+          showGeneratedQr(true, res.event_id);
+        }
         onRefresh();
       } else {
         setStatusMsg({ type: 'err', text: res.reason || 'Verification failed. Try QR fallback.' });
       }
     } catch (e: any) {
+      if (method === 'QR') {
+        showGeneratedQr(false);
+      }
       setStatusMsg({ type: 'err', text: e.message });
     } finally {
       setBusy(false);
@@ -463,6 +510,61 @@ export const BiometricKioskPanel: React.FC<Props> = ({
           </p>
         </div>
       </div>
+
+      {/* Generated QR Fallback Pass (Displayed below when QR Pass Fallback is clicked) */}
+      {generatedQrPass && (
+        <div
+          ref={qrCardRef}
+          className="rounded-2xl border-2 border-blue-200 bg-gradient-to-br from-blue-50/90 via-white to-slate-50 p-5 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-5"
+        >
+          <div className="space-y-2 text-center sm:text-left">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-blue-800 text-white">
+                <QrCode className="w-3.5 h-3.5" />
+                Generated QR Gate Pass
+              </span>
+              <span
+                className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                  generatedQrPass.verified
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-amber-100 text-amber-800'
+                }`}
+              >
+                {generatedQrPass.verified ? 'Gate Verified · Active' : 'Offline Fallback QR'}
+              </span>
+              <span className="text-xs font-mono px-2.5 py-1 rounded-full bg-slate-200 text-slate-800">
+                {generatedQrPass.eventType === 'CHECK_IN' ? 'Entry Gate' : 'Exit Gate'}
+              </span>
+            </div>
+
+            <div className="text-base font-bold text-slate-900">
+              {generatedQrPass.stationName}
+            </div>
+            <div className="text-xs text-slate-600">{generatedQrPass.routeLabel}</div>
+
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-4 gap-y-1 text-xs font-mono text-slate-700 pt-1">
+              <span>Pass Token: <strong>{generatedQrPass.token}</strong></span>
+              {generatedQrPass.eventId && <span>Event: <strong>{generatedQrPass.eventId}</strong></span>}
+              <span>Issued: {generatedQrPass.generatedAt}</span>
+            </div>
+
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setGeneratedQrPass(null)}
+                className="cursor-pointer text-xs font-medium text-slate-500 hover:text-slate-800 underline"
+              >
+                Hide QR Pass
+              </button>
+            </div>
+          </div>
+
+          <div className="p-3 bg-white rounded-2xl border border-slate-200 shadow-xs shrink-0 flex flex-col items-center gap-1.5">
+            <QRCodeSVG value={generatedQrPass.qrValue} size={148} level="M" includeMargin />
+            <span className="text-[11px] font-mono text-slate-500">Scan at AFC Metro Gate</span>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

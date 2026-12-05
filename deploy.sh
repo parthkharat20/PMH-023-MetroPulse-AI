@@ -60,7 +60,9 @@ for api in "${REQUIRED_APIS[@]}"; do
   fi
 done
 if [[ ${#MISSING_APIS[@]} -gt 0 ]]; then
-  gcloud services enable "${MISSING_APIS[@]}" --project="${PROJECT_ID}"
+  gcloud services enable "${MISSING_APIS[@]}" --project="${PROJECT_ID}" || {
+    echo "WARNING: Could not enable some APIs (${MISSING_APIS[*]}). Continuing in case they are pre-enabled."
+  }
 else
   echo "    All required APIs are already enabled."
 fi
@@ -76,23 +78,39 @@ else
   echo "    Repository ${REPO_NAME} already exists."
 fi
 
-echo "==> [5/7] Configuring least-privilege IAM service accounts..."
-ensure_sa() {
-  local sa_name="$1"
-  local display_name="$2"
-  if ! gcloud iam service-accounts describe "${sa_name}@${PROJECT_ID}.iam.gserviceaccount.com" --project="${PROJECT_ID}" >/dev/null 2>&1; then
-    gcloud iam service-accounts create "${sa_name}" \
-      --display-name="${display_name}" \
-      --project="${PROJECT_ID}"
-  fi
-}
-
-ensure_sa "${BACKEND_SA}" "Urban Mobility Backend Runtime SA"
-ensure_sa "${FRONTEND_SA}" "Urban Mobility Frontend Runtime SA"
-
+echo "==> [5/7] Configuring IAM service accounts..."
 PROJECT_NUMBER="$(gcloud projects describe "${PROJECT_ID}" --format='value(projectNumber)')"
 CLOUDBUILD_SA="${PROJECT_NUMBER}@cloudbuild.gserviceaccount.com"
 COMPUTE_SA="${PROJECT_NUMBER}-compute@developer.gserviceaccount.com"
+
+ensure_sa() {
+  local sa_name="$1"
+  local display_name="$2"
+  local sa_email="${sa_name}@${PROJECT_ID}.iam.gserviceaccount.com"
+  if gcloud iam service-accounts describe "${sa_email}" --project="${PROJECT_ID}" >/dev/null 2>&1; then
+    echo "${sa_email}"
+    return 0
+  fi
+  if gcloud iam service-accounts create "${sa_name}" \
+    --display-name="${display_name}" \
+    --project="${PROJECT_ID}" >/dev/null 2>&1; then
+    echo "${sa_email}"
+    return 0
+  fi
+  echo ""
+  return 0
+}
+
+BACKEND_SA_EMAIL="$(ensure_sa "${BACKEND_SA}" "Urban Mobility Backend Runtime SA")"
+FRONTEND_SA_EMAIL="$(ensure_sa "${FRONTEND_SA}" "Urban Mobility Frontend Runtime SA")"
+
+if [[ -z "${BACKEND_SA_EMAIL}" || -z "${FRONTEND_SA_EMAIL}" ]]; then
+  echo "    Note: Custom service account creation restricted; using Cloud Run default runtime SA (${COMPUTE_SA})."
+  SECRET_READER_SA="${COMPUTE_SA}"
+else
+  echo "    Using dedicated service accounts: ${BACKEND_SA_EMAIL}, ${FRONTEND_SA_EMAIL}"
+  SECRET_READER_SA="${BACKEND_SA_EMAIL}"
+fi
 
 # Grant Cloud Build & default build SA permissions to push images & deploy Cloud Run
 for build_sa in "${CLOUDBUILD_SA}" "${COMPUTE_SA}"; do
@@ -101,7 +119,7 @@ for build_sa in "${CLOUDBUILD_SA}" "${COMPUTE_SA}"; do
       --member="serviceAccount:${build_sa}" \
       --role="${role}" \
       --condition=None \
-      --quiet >/dev/null || true
+      --quiet >/dev/null 2>&1 || true
   done
 done
 
@@ -117,10 +135,12 @@ upsert_secret() {
     echo "    Added new version to secret: ${secret_name}"
   fi
   gcloud secrets add-iam-policy-binding "${secret_name}" \
-    --member="serviceAccount:${BACKEND_SA}@${PROJECT_ID}.iam.gserviceaccount.com" \
+    --member="serviceAccount:${SECRET_READER_SA}" \
     --role="roles/secretmanager.secretAccessor" \
     --project="${PROJECT_ID}" \
-    --quiet >/dev/null
+    --quiet >/dev/null 2>&1 || {
+      echo "WARNING: Could not bind secretmanager.secretAccessor on ${secret_name} for ${SECRET_READER_SA}."
+    }
 }
 
 # Prompt for GEMINI_API_KEY only if secret has no versions and env var is not set
@@ -146,8 +166,7 @@ upsert_secret "kyc-hmac-secret" "${KYC_SECRET_VAL}"
 echo "==> [7/7] Submitting build & deploy pipeline to Google Cloud Build..."
 gcloud builds submit \
   --config=cloudbuild.yaml \
-  --region="${REGION}" \
-  --substitutions="_REGION=${REGION},_REPO=${REPO_NAME},_TAG=${IMAGE_TAG}" \
+  --substitutions="_REGION=${REGION},_REPO=${REPO_NAME},_TAG=${IMAGE_TAG},_BACKEND_SA=${BACKEND_SA_EMAIL},_FRONTEND_SA=${FRONTEND_SA_EMAIL}" \
   --project="${PROJECT_ID}" \
   .
 

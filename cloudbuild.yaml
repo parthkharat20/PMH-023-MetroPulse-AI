@@ -2,6 +2,8 @@ substitutions:
   _REGION: asia-south1
   _REPO: urban-mobility-repo
   _TAG: latest
+  _BACKEND_SA: ""
+  _FRONTEND_SA: ""
 
 options:
   logging: CLOUD_LOGGING_ONLY
@@ -51,11 +53,16 @@ steps:
     args:
       - -ceu
       - |
+        SA_FLAG=""
+        if [[ -n "${_BACKEND_SA}" ]]; then
+          SA_FLAG="--service-account=${_BACKEND_SA}"
+        fi
+
         gcloud run deploy urban-mobility-backend \
           --image="${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/urban-mobility-backend:${_TAG}" \
           --region="${_REGION}" \
           --platform=managed \
-          --service-account="urban-mobility-backend-sa@${PROJECT_ID}.iam.gserviceaccount.com" \
+          $${SA_FLAG} \
           --port=8080 \
           --cpu=1 \
           --memory=1Gi \
@@ -78,11 +85,16 @@ steps:
         BACKEND_URL="$$(gcloud run services describe urban-mobility-backend --region="${_REGION}" --format='value(status.url)')"
         echo "Resolved Backend URL: $$BACKEND_URL"
 
+        SA_FLAG=""
+        if [[ -n "${_FRONTEND_SA}" ]]; then
+          SA_FLAG="--service-account=${_FRONTEND_SA}"
+        fi
+
         gcloud run deploy urban-mobility-frontend \
           --image="${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/urban-mobility-frontend:${_TAG}" \
           --region="${_REGION}" \
           --platform=managed \
-          --service-account="urban-mobility-frontend-sa@${PROJECT_ID}.iam.gserviceaccount.com" \
+          $${SA_FLAG} \
           --port=8080 \
           --cpu=1 \
           --memory=512Mi \
