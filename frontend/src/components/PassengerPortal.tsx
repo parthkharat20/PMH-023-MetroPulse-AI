@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -37,6 +37,17 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, gri
   const [toast, setToast] = useState<string | null>(null);
 
   const nextJourney = journeys.find((j) => j.status === 'CONFIRMED' || j.status === 'CHECKED_IN');
+
+  useEffect(() => {
+    api
+      .getFirstTimerGuide(
+        user.preferred_origin_id || 'district_court',
+        user.preferred_dest_id || 'hinjawadi_ph2_c2',
+        '08:50',
+      )
+      .then(setNavGuide)
+      .catch(() => {});
+  }, [user.user_id]);
 
   const handlePlan = async (customText?: string) => {
     setBusy(true);

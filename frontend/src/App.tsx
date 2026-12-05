@@ -110,8 +110,9 @@ export default function App() {
               onChange={(e) => setActiveUserId(e.target.value)}
               className="min-h-[40px] px-2.5 text-xs font-medium border border-slate-300 rounded bg-white"
             >
-              <option value="usr_priya">Priya Deshmukh (Infosys · Flexible)</option>
-              <option value="usr_amit">Amit Kulkarni (Wipro · Fixed)</option>
+              <option value="usr_priya">Priya Deshmukh (Daily · Infosys Flex)</option>
+              <option value="usr_amit">Amit Kulkarni (Daily · Wipro Fixed)</option>
+              <option value="usr_sneha">Sneha Nair (Occasional / 1st-Time Rider)</option>
             </select>
 
             <button

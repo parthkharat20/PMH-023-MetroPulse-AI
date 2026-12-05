@@ -46,6 +46,7 @@ export const BiometricKioskPanel: React.FC<Props> = ({
   const activeJourney = journeys.find((j) =>
     eventType === 'CHECK_OUT' ? j.status === 'CHECKED_IN' : j.status === 'CONFIRMED',
   );
+  const isDailyCommuter = journeys.some((j) => (j.recurrence_days?.length || 0) >= 3);
 
   const startCamera = async () => {
     setStatusMsg(null);
@@ -293,7 +294,7 @@ export const BiometricKioskPanel: React.FC<Props> = ({
           <hr className="border-slate-200" />
 
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-slate-900">2. Opt-In 1-to-1 Face Enrollment</h3>
+            <h3 className="text-sm font-semibold text-slate-900">2. Daily Commuter Face Entry (Optional)</h3>
             {user.consent_face_checkin && (
               <button
                 type="button"
@@ -304,6 +305,13 @@ export const BiometricKioskPanel: React.FC<Props> = ({
               </button>
             )}
           </div>
+
+          {!isDailyCommuter ? (
+            <div className="p-3 rounded bg-amber-50 border border-amber-200 text-xs text-amber-950">
+              <strong>Reserved for Daily Route Commuters (3+ days/week):</strong> Occasional or first-time riders skip biometric enrollment completely and use the instant <strong>QR / One Pune NCMC Pass</strong> on the right.
+            </div>
+          ) : (
+            <>
 
           <div className="flex flex-wrap gap-2">
             <button
@@ -359,6 +367,8 @@ export const BiometricKioskPanel: React.FC<Props> = ({
               </button>
             </div>
           )}
+            </>
+          )}
         </div>
 
         {/* Right: Station Gate Verification (Face OR QR OR Assisted) */}
@@ -410,15 +420,17 @@ export const BiometricKioskPanel: React.FC<Props> = ({
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={() => handleVerifyGate('FACE')}
-              disabled={busy}
-              className="cursor-pointer min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-blue-800 text-white rounded hover:bg-blue-900"
-            >
-              <UserCheck className="w-4 h-4" />
-              1-to-1 Face {eventType === 'CHECK_IN' ? 'Check-In' : 'Check-Out'}
-            </button>
+            {isDailyCommuter && (
+              <button
+                type="button"
+                onClick={() => handleVerifyGate('FACE')}
+                disabled={busy}
+                className="cursor-pointer min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-blue-800 text-white rounded hover:bg-blue-900"
+              >
+                <UserCheck className="w-4 h-4" />
+                1-to-1 Face {eventType === 'CHECK_IN' ? 'Check-In' : 'Check-Out'}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => handleVerifyGate('QR')}
