@@ -19,7 +19,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { api } from '../api/client';
+import { API_BASE, api } from '../api/client';
 import { GrievanceItem } from '../types/metro';
 import { ThreeCoachVisualizer } from './MetroVisuals';
 
@@ -82,7 +82,7 @@ export const AuthorityCommandPortal: React.FC<Props> = ({ mode, grievances, onRe
   }, [direction, includePending, stepHour]);
 
   useEffect(() => {
-    const es = new EventSource('/api/events');
+    const es = new EventSource(`${API_BASE}/events`);
     es.onmessage = (ev) => {
       try {
         const parsed = JSON.parse(ev.data);

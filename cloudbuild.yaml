@@ -1,0 +1,105 @@
+substitutions:
+  _REGION: asia-south1
+  _REPO: urban-mobility-repo
+  _TAG: latest
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+
+steps:
+  # 1. Build & push urban-mobility-backend
+  - name: gcr.io/cloud-builders/docker
+    id: build-backend
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/urban-mobility-backend:${_TAG}
+      - -f
+      - backend/Dockerfile
+      - backend
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-backend
+    waitFor: [build-backend]
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/urban-mobility-backend:${_TAG}
+
+  # 2. Build & push urban-mobility-frontend
+  - name: gcr.io/cloud-builders/docker
+    id: build-frontend
+    args:
+      - build
+      - -t
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/urban-mobility-frontend:${_TAG}
+      - -f
+      - frontend/Dockerfile
+      - frontend
+
+  - name: gcr.io/cloud-builders/docker
+    id: push-frontend
+    waitFor: [build-frontend]
+    args:
+      - push
+      - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/urban-mobility-frontend:${_TAG}
+
+  # 3. Deploy urban-mobility-backend to Cloud Run
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    id: deploy-backend
+    waitFor: [push-backend]
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        gcloud run deploy urban-mobility-backend \
+          --image="${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/urban-mobility-backend:${_TAG}" \
+          --region="${_REGION}" \
+          --platform=managed \
+          --service-account="urban-mobility-backend-sa@${PROJECT_ID}.iam.gserviceaccount.com" \
+          --port=8080 \
+          --cpu=1 \
+          --memory=1Gi \
+          --min-instances=0 \
+          --max-instances=2 \
+          --timeout=300 \
+          --concurrency=80 \
+          --allow-unauthenticated \
+          --set-env-vars="APP_ENV=production,GEMINI_MODEL_FAST=gemini-2.5-flash,GEMINI_MODEL_REASONING=gemini-2.5-pro,DATABASE_URL=sqlite:////app/data/mahacommute.db,CORS_ORIGINS=*" \
+          --set-secrets="GEMINI_API_KEY=gemini-api-key:latest,KYC_HMAC_SECRET=kyc-hmac-secret:latest"
+
+  # 4. Deploy urban-mobility-frontend wired to backend URL & lock backend CORS
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk:slim
+    id: deploy-frontend
+    waitFor: [deploy-backend, push-frontend]
+    entrypoint: bash
+    args:
+      - -ceu
+      - |
+        BACKEND_URL="$$(gcloud run services describe urban-mobility-backend --region="${_REGION}" --format='value(status.url)')"
+        echo "Resolved Backend URL: $$BACKEND_URL"
+
+        gcloud run deploy urban-mobility-frontend \
+          --image="${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/urban-mobility-frontend:${_TAG}" \
+          --region="${_REGION}" \
+          --platform=managed \
+          --service-account="urban-mobility-frontend-sa@${PROJECT_ID}.iam.gserviceaccount.com" \
+          --port=8080 \
+          --cpu=1 \
+          --memory=512Mi \
+          --min-instances=0 \
+          --max-instances=2 \
+          --timeout=300 \
+          --concurrency=80 \
+          --allow-unauthenticated \
+          --set-env-vars="BACKEND_URL=$$BACKEND_URL"
+
+        FRONTEND_URL="$$(gcloud run services describe urban-mobility-frontend --region="${_REGION}" --format='value(status.url)')"
+        echo "Resolved Frontend URL: $$FRONTEND_URL"
+
+        gcloud run services update urban-mobility-backend \
+          --region="${_REGION}" \
+          --update-env-vars="CORS_ORIGINS=$$FRONTEND_URL"
+
+images:
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/urban-mobility-backend:${_TAG}
+  - ${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/urban-mobility-frontend:${_TAG}

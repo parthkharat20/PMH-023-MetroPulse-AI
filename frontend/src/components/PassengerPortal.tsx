@@ -92,15 +92,15 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onR
         </div>
       )}
 
-      {/* Clean Pune Metro Hero Banner (Restrained Neutral-Navy Look) */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 text-white min-h-[148px] flex items-center">
+      {/* Clean Pune Metro Hero Banner (Aligned with TS22 Pink Line Train Livery) */}
+      <section className="relative overflow-hidden rounded-2xl border border-slate-300/80 bg-slate-900 text-white min-h-[164px] flex items-center shadow-sm">
         <img
           src="/pune-pink-line-train.jpg"
           alt="Real Pune Metro Line 3 Pink Line train at station platform"
-          className="absolute inset-0 w-full h-full object-cover opacity-65"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-80"
           onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
         />
-        <div className="relative z-10 p-5 w-full bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-transparent flex flex-wrap items-center justify-between gap-4">
+        <div className="relative z-10 p-5 w-full bg-gradient-to-r from-slate-950/90 via-slate-900/65 to-slate-950/35 flex flex-wrap items-center justify-between gap-4">
           <div>
             <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20">
               <span className="w-1.5 h-1.5 rounded-full bg-pink-400" /> Pink Line · Live

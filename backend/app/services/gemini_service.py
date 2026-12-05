@@ -34,9 +34,10 @@ Official Pune Metro Line 3 (Pink Line) station_id mapping:
 
 
 def _get_client():
-    if not settings.gemini_api_key or settings.gemini_api_key.startswith("your_"):
+    key = (settings.gemini_api_key or "").strip()
+    if not key or key.startswith("your_") or key.startswith("DISABLED_"):
         return None
-    return genai.Client(api_key=settings.gemini_api_key)
+    return genai.Client(api_key=key)
 
 
 def _fallback_parse_plan(text: str, default_date: str) -> GeminiPlanExtract:

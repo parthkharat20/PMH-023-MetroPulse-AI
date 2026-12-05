@@ -2,11 +2,11 @@ import React from 'react';
 import { Station } from '../types/metro';
 
 /** Official Pune Metro Logo Emblem */
-export const PuneMetroLogo: React.FC<{ className?: string }> = ({ className = 'w-10 h-10' }) => (
+export const PuneMetroLogo: React.FC<{ className?: string }> = ({ className = 'w-12 h-12' }) => (
   <img
     src="/pune-metro-logo.png"
     alt="Pune Metro"
-    className={`${className} rounded-xl bg-white object-contain p-0.5 border border-slate-200`}
+    className={`${className} rounded-xl bg-white object-contain p-1 border border-slate-200 shadow-xs shrink-0`}
   />
 );
 
@@ -79,12 +79,12 @@ export const InteractiveRouteMap: React.FC<{
         </div>
       </div>
 
-      <div className="min-w-[820px] py-2">
+      <div className="min-w-[960px] py-3 px-2">
         <div className="relative flex items-center justify-between">
-          <div className="absolute left-3 right-3 top-3.5 h-1 bg-slate-200 rounded-full" />
+          <div className="absolute left-3 right-3 top-3.5 h-1.5 bg-slate-200 rounded-full" />
           {lo >= 0 && hi > lo && (
             <div
-              className="absolute top-3.5 h-1 bg-pink-500 rounded-full transition-all"
+              className="absolute top-3.5 h-1.5 bg-gradient-to-r from-sky-600 via-pink-600 to-fuchsia-600 rounded-full transition-all"
               style={{
                 left: `${(lo / (ordered.length - 1)) * 100}%`,
                 width: `${((hi - lo) / (ordered.length - 1)) * 100}%`,
@@ -100,9 +100,13 @@ export const InteractiveRouteMap: React.FC<{
             const shortLabel = st.station_name
               .replace('Shree Shiv Chhatrapati ', '')
               .replace('Savitribai Phule ', '')
+              .replace('Hinjawadi Phase II - ', 'Hinj Ph2 ')
+              .replace('Hinjawadi Phase I', 'Hinj Ph1')
+              .replace('Balewadi High Street', 'Balewadi HS')
+              .replace('Baner Pashan Link Road', 'Baner Link')
+              .replace('Agriculture College', 'Agri College')
               .replace(', Pune', '')
-              .split(',')[0]
-              .slice(0, 13);
+              .split(',')[0];
 
             return (
               <button
@@ -110,12 +114,12 @@ export const InteractiveRouteMap: React.FC<{
                 type="button"
                 onClick={() => onSelectStation?.(st)}
                 title={`${st.station_name} — ${st.landmark}`}
-                className="relative z-10 flex flex-col items-center group cursor-pointer focus:outline-none"
+                className="relative z-10 flex flex-col items-center group cursor-pointer focus:outline-none w-10"
               >
                 <span
                   className={`w-3.5 h-3.5 rounded-full transition-transform group-hover:scale-125 ${
                     isOrigin
-                      ? 'bg-blue-700 ring-4 ring-blue-100'
+                      ? 'bg-sky-600 ring-4 ring-sky-100'
                       : isDest
                         ? 'bg-emerald-600 ring-4 ring-emerald-100'
                         : isSelected
@@ -123,16 +127,16 @@ export const InteractiveRouteMap: React.FC<{
                           : !st.is_operational
                             ? 'bg-white border-2 border-dashed border-slate-400'
                             : inRange
-                              ? 'bg-pink-500'
+                              ? 'bg-pink-600'
                               : 'bg-white border-2 border-slate-300'
                   }`}
                 />
                 <span
-                  className={`mt-1.5 text-[9px] leading-tight text-center max-w-[48px] truncate ${
-                    isOrigin || isDest || isSelected ? 'font-bold text-slate-900' : 'text-slate-500'
+                  className={`mt-2 text-[9px] leading-tight text-center ${
+                    isOrigin || isDest || isSelected ? 'font-bold text-slate-900' : 'text-slate-600'
                   }`}
                 >
-                  {shortLabel}
+                  {shortLabel.length > 11 ? `${shortLabel.slice(0, 10)}…` : shortLabel}
                 </span>
               </button>
             );

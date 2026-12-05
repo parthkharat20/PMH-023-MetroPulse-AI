@@ -170,4 +170,72 @@ Maha-Metro/
 
 ---
 
+## 10. Production Deployment (Docker & Google Cloud Run)
+
+### Deployment Architecture
+
+```text
+Internet / Browser
+       │
+       ▼
+urban-mobility-frontend (Cloud Run · asia-south1 · nginx-unprivileged · 512 MiB · 0–2 instances)
+   ├── Serves React 19 + Vite static bundle (/)
+   ├── Healthcheck (/healthz)
+   └── Proxies /api/* (incl. SSE /api/events) ──► urban-mobility-backend
+                                                          │
+                                                          ▼
+                                     urban-mobility-backend (Cloud Run · asia-south1 · FastAPI · 1 GiB · 0–2 instances)
+                                        ├── Python 3.13 + NumPy/Pandas + SQLAlchemy 2.0 (SQLite / Cloud SQL)
+                                        ├── In-process Gemini AI Service (google-genai)
+                                        ├── Healthcheck (/api/health, /healthz) & Swagger (/docs)
+                                        └── Secrets injected via Google Secret Manager
+```
+
+### Environment Variables Reference
+
+| Variable | Service | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `GEMINI_API_KEY` | Backend | `""` | Google Gemini API key (stored in Secret Manager `gemini-api-key` in prod). Falls back deterministically if unset. |
+| `GEMINI_MODEL_FAST` | Backend | `gemini-2.5-flash` | Gemini model for NL commute parsing, vision & grievance triage. |
+| `GEMINI_MODEL_REASONING` | Backend | `gemini-2.5-pro` | Gemini model for complex reasoning tasks. |
+| `DATABASE_URL` | Backend | `sqlite:////app/data/mahacommute.db` | SQLAlchemy DB URL (SQLite inside container or PostgreSQL). |
+| `KYC_HMAC_SECRET` | Backend | dev fallback | 32-byte secret for salted HMAC-SHA256 DigiLocker tokens (`kyc-hmac-secret` in Secret Manager). |
+| `CORS_ORIGINS` | Backend | `http://localhost:5173,...` | Comma-separated allowed CORS origins (automatically locked to the Frontend Cloud Run URL by `deploy.sh`). |
+| `APP_ENV` | Backend | `development` | `development` or `production`. |
+| `PORT` | Both | `8080` | Injected automatically by Google Cloud Run. |
+| `BACKEND_URL` | Frontend | `http://backend:8080` | Target URL used by Nginx `/api/` reverse proxy. |
+| `VITE_API_BASE_URL` | Frontend (Build) | `""` | Optional direct API origin; leave empty to use same-origin `/api` proxy. |
+
+### Local Docker Compose
+
+```bash
+cp .env.example .env
+# Optionally set GEMINI_API_KEY in .env
+docker compose up --build
+```
+* Frontend: `http://localhost:3000`
+* Backend API & Swagger Docs: `http://localhost:8000/docs`
+* Health checks: `http://localhost:8000/api/health` and `http://localhost:3000/healthz`
+
+### One-Command Google Cloud Run Deployment (Cloud Shell)
+
+Target project: `gdp-event-dwwiy5` · Region: `asia-south1`
+
+```bash
+chmod +x deploy.sh
+./deploy.sh
+```
+
+### Post-Hackathon Resource Cleanup (Cost Protection)
+
+```bash
+gcloud run services delete urban-mobility-frontend --region=asia-south1 --project=gdp-event-dwwiy5 --quiet
+gcloud run services delete urban-mobility-backend --region=asia-south1 --project=gdp-event-dwwiy5 --quiet
+gcloud artifacts repositories delete urban-mobility-repo --location=asia-south1 --project=gdp-event-dwwiy5 --quiet
+gcloud secrets delete gemini-api-key --project=gdp-event-dwwiy5 --quiet
+gcloud secrets delete kyc-hmac-secret --project=gdp-event-dwwiy5 --quiet
+```
+
+---
+
 *Built with Gemini for Pune Metro Pink Line commuters and operators — **MahaCommute**.*

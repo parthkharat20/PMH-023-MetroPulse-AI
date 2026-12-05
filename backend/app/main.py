@@ -4,7 +4,9 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
 
+from app.config import settings
 from app.database import Base, SessionLocal, engine
 from app.routers import commuter, portals
 from app.seed_data import seed_database
@@ -27,10 +29,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+cors_origins = settings.parsed_cors_origins()
+allow_wildcard = "*" in cors_origins
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
+    allow_origins=["*"] if allow_wildcard else cors_origins,
+    allow_credentials=not allow_wildcard,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -40,8 +44,20 @@ app.include_router(portals.router)
 
 
 @app.get("/api/health")
+@app.get("/healthz")
 def health():
-    return {"status": "healthy", "service": "metropulse-ai"}
+    db = SessionLocal()
+    try:
+        db.execute(text("SELECT 1"))
+        db_status = "ok"
+    finally:
+        db.close()
+    return {
+        "status": "healthy",
+        "service": "metropulse-ai",
+        "database": db_status,
+        "env": settings.app_env,
+    }
 
 
 static_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "static"))

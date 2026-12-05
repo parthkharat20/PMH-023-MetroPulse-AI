@@ -89,20 +89,25 @@ export default function App() {
   }
 
   return (
-    <div className="relative min-h-screen bg-slate-50/90 text-slate-900 flex flex-col md:flex-row pb-16 md:pb-0">
-      {/* Subtle Real Pune Pink Line Train Background */}
+    <div className="relative min-h-screen text-slate-900 flex flex-col md:flex-row pb-16 md:pb-0">
+      {/* Visible Real Pune Pink Line Train Platform Background + Soft Frosted Readability Veil */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 -z-10 bg-cover bg-center opacity-15 pointer-events-none"
+        className="fixed inset-0 -z-20 bg-cover bg-center pointer-events-none"
         style={{ backgroundImage: "url('/pune-pink-line-train.jpg')" }}
       />
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 bg-gradient-to-br from-white/75 via-slate-50/70 to-pink-50/65 backdrop-blur-[1.5px] pointer-events-none"
+      />
       {/* Desktop Web App Sidebar */}
-      <aside className="hidden md:flex md:w-60 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-30">
-        <div className="p-4 border-b border-slate-100 flex items-center gap-3">
-          <PuneMetroLogo className="w-10 h-10 shrink-0" />
-          <div>
-            <h1 className="text-base font-bold text-slate-900 leading-tight">MahaCommute</h1>
-            <p className="text-[11px] font-medium text-slate-500">Pune Metro · Line 3</p>
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white/95 backdrop-blur-md border-r border-slate-200/90 shadow-xs z-30">
+        <div className="p-4 border-b border-slate-100 flex items-center gap-3.5">
+          <PuneMetroLogo className="w-12 h-12" />
+          <div className="min-w-0">
+            <h1 className="text-base font-bold text-slate-900 leading-tight tracking-tight">MahaCommute</h1>
+            <p className="text-[11px] font-semibold text-pink-700 mt-0.5">Pune Metro · Pink Line</p>
+            <p className="text-[10px] text-slate-500">Line 3 Intelligence</p>
           </div>
         </div>
 
@@ -114,11 +119,11 @@ export default function App() {
               onClick={() => setPage(p.id)}
               className={`w-full cursor-pointer min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl transition-colors ${
                 page === p.id
-                  ? 'bg-blue-50 text-blue-900 font-semibold border border-blue-100'
-                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                  ? 'bg-slate-900 text-white font-semibold shadow-xs border-l-4 border-pink-500'
+                  : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
               }`}
             >
-              <span className={page === p.id ? 'text-blue-700' : 'text-slate-400'}>{p.icon}</span>
+              <span className={page === p.id ? 'text-pink-400' : 'text-slate-400'}>{p.icon}</span>
               {p.label}
             </button>
           ))}
@@ -136,15 +141,15 @@ export default function App() {
       </aside>
 
       {/* Main Content Shell */}
-      <div className="flex-1 md:pl-60 flex flex-col min-w-0">
+      <div className="flex-1 md:pl-64 flex flex-col min-w-0">
         {/* Clean Top Header Bar */}
-        <header className="sticky top-0 z-20 bg-white/95 backdrop-blur border-b border-slate-200">
+        <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
           <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 md:hidden">
-              <PuneMetroLogo className="w-8 h-8" />
+              <PuneMetroLogo className="w-9 h-9" />
               <div>
                 <div className="text-sm font-bold text-slate-900">MahaCommute</div>
-                <div className="text-[10px] text-slate-500">Pune Metro · Pink Line</div>
+                <div className="text-[10px] font-medium text-pink-700">Pune Metro · Pink Line</div>
               </div>
             </div>
 
