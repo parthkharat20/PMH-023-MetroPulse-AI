@@ -1,4 +1,4 @@
-# MetroPulse AI — Technical Specification & System Architecture
+# MahaCommute — Technical Specification & System Architecture
 
 > **Target Network:** Pune Metro Pink Line (Line 3: Maan/Hinjawadi ↔ District Court)  
 > **Core Strategy:** User-by-User Bottom-Up Scheduling + Deterministic Capacity Physics + Gemini AI  
@@ -220,7 +220,7 @@ For station $s$, direction $d \in \{\text{WESTBOUND\_HINJAWADI}, \text{EASTBOUND
 
 2. **De-Duplicated Unscheduled Residual ($U_{\text{adj}}$):**
    $$U_{\text{adj}}(s,d,t) = \max\!\left(0,\; B_{\text{hist}}(s,d,t) \cdot m_{\text{event}} - \alpha \cdot S_{\text{eff}}(s,d,t)\right)$$
-   where $\alpha = 0.65$ ensures riders who adopt MetroPulse AI are subtracted from the unscheduled pool rather than counted twice.
+   where $\alpha = 0.65$ ensures riders who adopt MahaCommute are subtracted from the unscheduled pool rather than counted twice.
 
 3. **Predicted Total Demand & Confidence Interval (`[p10, p50, p90]`):**
    $$D_{p50}(s,d,t) = S_{\text{eff}}(s,d,t) + U_{\text{adj}}(s,d,t)$$
@@ -320,3 +320,15 @@ class ComplaintTriageSchema(BaseModel):
    * **Cloud Run:** Hosts unified FastAPI + React container (`asia-south1`).
    * **Cloud SQL (PostgreSQL):** Activated automatically via `DATABASE_URL` env var.
    * **Secret Manager:** Injects `GEMINI_API_KEY` and `KYC_HMAC_SECRET` safely at runtime.
+
+---
+
+## 9. Seamless User Interface & UX Architecture
+
+To ensure everyday commuters actually adopt **MahaCommute** on Day 1, the interface follows a **Progressive Disclosure & Zero-Form** model:
+
+1. **One-Box Home Screen:** Instead of multi-step dropdowns, the primary entry point is a single natural-language input (*"Where & when do you need to reach?"*) paired with **Roster Screenshot Upload** and **3 One-Tap Quick Chips** (*"Infosys Ph-2 by 10 AM"*, *"1st Time on Pink Line"*, *"Report Issue"*).
+2. **Live "My Next Ride" Strip:** Displays one calm summary card at the top of the Commuter Portal: `Leave Home 08:35 AM -> Board 08:52 AM (District Court) -> Coach 1 -> NCMC Fast-Lane -> Feeder M-14`, with a 1-tap **"Gate Check-In (Face / QR)"** button.
+3. **Progressive Trust (Never Gatekeeping):** Users can plan commutes immediately without mandatory sign-up walls. **DigiLocker KYC** and **Opt-In Face Entry** appear as an optional *"Skip Gate Queues"* upgrade after their first schedule.
+4. **Side-by-Side 1-Tap Green Window Swap:** Crowding alerts present a simple 2-card comparison (`08:50 AM • 94% Full` vs. `08:25 AM • 61% Full • Seat Likely +25 Credits`) with a single **Switch** button.
+5. **Contextual Safety & 10-Second Civic Action:** A persistent Crimson **`Women SOS`** pill opens 4 zero-typing emergency tiles; late-evening journeys (`> 20:30`) automatically surface a **Safe-Coach & Lit-Exit** badge; complaints use 5 visual icon tiles auto-triaged by Gemini.

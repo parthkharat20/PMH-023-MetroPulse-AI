@@ -7,7 +7,7 @@
 
 ## 1. Executive Summary of Real-World Findings
 
-Traditional transit apps assume a single uniform operator, static schedules, and unlimited platform capacity. On Pune Metro's **Pink Line (Line 3)** as of **December 2026**, five verified operational realities directly drive the design of **MetroPulse AI**:
+Traditional transit apps assume a single uniform operator, static schedules, and unlimited platform capacity. On Pune Metro's **Pink Line (Line 3)** as of **December 2026**, five verified operational realities directly drive the design of **MahaCommute**:
 
 1. **Phased Station Rollout (`19 of 23 Active`):** Commercial operations began on **November 4, 2026** with **17 stations**, followed by **Balewadi High Street** and **Balewadi Phata** opening on **November 25, 2026**. Four stations remain under phased completion (targeted **January 2027**), meaning trains currently pass through them non-stop.
 2. **Hard 3-Coach Capacity Ceiling (`12,000 PPHPD`):** Trains are **3-coach Alstom Metropolis** sets carrying **~1,000 passengers max**. At **5-minute peak headways** (12 trains/hour), directional throughput caps at **12,000 passengers per hour per direction (PPHPD)** against an IT corridor workforce of **450,000–500,000**.
@@ -67,16 +67,16 @@ Ordered strictly **West (Hinjawadi/Maan)** $\rightarrow$ **East (City/District C
 
 ---
 
-## 4. Global Transit Demand-Shaping Benchmarks Applied to MetroPulse AI
+## 4. Global Transit Demand-Shaping Benchmarks Applied to MahaCommute
 
-Rather than inventing unproven incentives, MetroPulse AI incorporates validated transit economics research:
+Rather than inventing unproven incentives, MahaCommute incorporates validated transit economics research:
 
 1. **Singapore (LTA / SMRT Off-Peak Incentive Trials — INSINC):**
    * *Mechanism:* Off-peak fare waivers and gamified rewards for commuters shifting out of peak morning windows.
    * *Key Finding:* Produced a **~5.5% pre-peak demand shift** that **persisted for months even after incentives ended**, proving behavioral nudges reshape habitual commute loops.
 2. **Hong Kong (MTR Early Bird Fare Concession & Network Passenger Model):**
    * *Mechanism:* 25–30% discounts for early exits plus predictive tracking of **"left-behind" passengers** (riders unable to board the first arriving train due to onboard load).
-   * *Key Finding:* Schedule flexibility varies hugely by commuter, and **35–40% of shifted riders revert without ongoing dynamic personalization**. This justifies MetroPulse AI's **user-by-user reliability & flexibility scoring** rather than blanket alerts.
+   * *Key Finding:* Schedule flexibility varies hugely by commuter, and **35–40% of shifted riders revert without ongoing dynamic personalization**. This justifies MahaCommute's **user-by-user reliability & flexibility scoring** rather than blanket alerts.
 3. **Tokyo ("Smooth Biz" Campaign):**
    * *Mechanism:* Combining corporate staggered hours, remote-work days, and car-level crowding visibility.
    * *Key Finding:* Flattening peaks requires **time-staggering across flexible groups** rather than shifting everyone onto one single alternative train (**Anti-Herd Staggering**).

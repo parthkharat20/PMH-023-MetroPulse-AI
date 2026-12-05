@@ -1,13 +1,13 @@
-# MetroPulse AI — Pune Metro Pink Line Intelligence
+# MahaCommute — Pune Metro Pink Line Intelligence
 
 **Predict. Plan. Move.**  
 *Build with Gemini: Pune Metro Edition · Track: Urban Mobility*
 
-> **"Google Maps tells you where the train is right now. MetroPulse AI tells Pune Metro who is getting on tomorrow—and smooths out the rush before anyone gets stuck on the platform."**
+> **"Google Maps tells you where the train is right now. MahaCommute tells Pune Metro who is getting on tomorrow—and smooths out the rush before anyone gets stuck on the platform."**
 
 ---
 
-## 1. What Is MetroPulse AI? (In Plain English)
+## 1. What Is MahaCommute? (In Plain English)
 
 Every weekday morning, thousands of commuters along **Pune Metro’s Pink Line (Maan / Hinjawadi ↔ District Court)** try to squeeze onto **3-coach trains that hold ~1,000 passengers max**.
 
@@ -16,7 +16,7 @@ Right now, two everyday problems happen simultaneously:
 2. **Metro & Feeder Buses react too late:** Pune Metro and **PMPML / MetroZip** shuttle buses only find out a station is jammed *after* crowds pile up outside the gate—and waiting 12 months for IT companies to share employee HR schedules isn't realistic.
 
 ### Our Approach: **User-by-User (Zero Corporate Dependency)**
-Instead of waiting for big IT firms to sign partnerships, **MetroPulse AI goes directly commuter by commuter**:
+Instead of waiting for big IT firms to sign partnerships, **MahaCommute goes directly commuter by commuter**:
 * **For Everyday Commuters:** You tell Gemini your travel plan in plain English (or upload a screenshot of your weekly work roster) in 10 seconds. In return, you get exact **door-to-desk timing**, **step-by-step first-timer help**, **1-tap Women SOS safety**, optional **hands-free Face Entry check-in**, and **Green Window points** when you shift 20–30 minutes out of crowded trains.
 * **For Pune Metro & Feeder Operators:** All those individual commuter plans combine anonymously with historical ridership into a **live crystal ball**—showing **station-by-station heatmaps**, **stepwise train fullness**, **where riders risk being left behind**, and **how many PMPML/MetroZip shuttles to stage at each Hinjawadi stop**.
 
@@ -36,11 +36,11 @@ Based on operational data verified as of **December 5, 2026** (see full field do
 
 ## 3. End-to-End Workflow (For Everyday People)
 
-How a normal commuter, a first-time rider, a workplace team, and a Pune Metro controller interact inside **MetroPulse AI**:
+How a normal commuter, a first-time rider, a workplace team, and a Pune Metro controller interact inside **MahaCommute**:
 
 ```mermaid
 flowchart TD
-    START(["Commuter Opens MetroPulse AI"]) --> TRUST["Optional Fast Trust Setup: DigiLocker KYC Token + Opt-In Face Entry or QR"]
+    START(["Commuter Opens MahaCommute"]) --> TRUST["Optional Fast Trust Setup: DigiLocker KYC Token + Opt-In Face Entry or QR"]
     TRUST --> INPUT["Type Plan in Plain English OR Upload Roster Screenshot"]
     INPUT --> GEMINI["Gemini AI Maps Workplace to Exact Pink Line Stop + Skips WFH Days"]
     GEMINI --> CHECK{"Is Train > 80% Full on Your Route?"}
@@ -101,11 +101,27 @@ sequenceDiagram
 
 ---
 
-## 5. Every Feature Explained Simply
+## 5. What the Commuter Actually Sees (Seamless UX Design)
+
+A normal person shouldn't have to learn transit jargon or fill out 10-field forms. **MahaCommute** is designed to feel effortless:
+
+1. **One-Box Home Screen (Zero Forms):** Open the app and see one friendly box: *"Where & when do you need to reach?"* — type in plain English, snap a roster screenshot, or tap a quick starter chip (*"Infosys Ph-2 by 10 AM"*, *"First time on Pink Line"*).
+2. **Live "My Next Ride" Card:** One calm strip at the top showing your entire trip at a glance:
+   `Leave Home 08:35 AM` $\rightarrow$ `Board 08:52 AM (District Court)` $\rightarrow$ `Coach 1` $\rightarrow$ `Use One Pune NCMC` $\rightarrow$ `PMPML Feeder outside Exit B`, plus a **1-Tap Gate Check-In (Face or QR)** button.
+3. **1-Tap Green Window Swap:** If your train looks packed, you get a clean side-by-side comparison (`08:50 AM: 94% Full` vs. `08:25 AM: 61% Full • Seat Likely +25 Credits`) — tap **Switch** once and you're done.
+4. **No Forced Sign-Up Walls:** You can plan your ride and view first-timer directions immediately. **DigiLocker KYC** and **Face Entry** are offered optionally *after* your first trip as a 1-tap *"Skip Gate Queues"* upgrade.
+5. **1-Tap Safety & 10-Second Civic Feedback:**
+   * A **Red `SOS` button** stays pinned at the top of every screen — 1 tap opens 4 quick emergency tiles (no typing needed in a panic).
+   * Trips after **8:30 PM** automatically show a **Safe-Coach (Front Car) & Well-Lit Exit** badge.
+   * Reporting a delayed feeder bus or crowded coach takes **2 taps** using visual icon tiles.
+
+---
+
+## 6. Every Feature Explained Simply
 
 ### A. For Individual Commuters (`User-by-User`)
 1. **Gemini Intelligent Task Scheduling:** Type naturally (*"Reach Wipro Phase 2 by 9:30 AM from Aundh, Mon–Thu"*) or snap a photo of your weekly office roster. Gemini resolves the **exact active station** (out of 8 Hinjawadi/Maan stops), skips WFH/holidays, and asks you to confirm before saving.
-2. **Anti-Herd "Green Window" Nudges:** Instead of telling *everyone* to take the 8:30 AM train (which just creates a jam at 8:30 AM!), MetroPulse staggers flexible commuters individually (`8:15 AM`, `8:30 AM`, `9:15 AM`) so seats stay open and peaks stay flat.
+2. **Anti-Herd "Green Window" Nudges:** Instead of telling *everyone* to take the 8:30 AM train (which just creates a jam at 8:30 AM!), MahaCommute staggers flexible commuters individually (`8:15 AM`, `8:30 AM`, `9:15 AM`) so seats stay open and peaks stay flat.
 3. **1st-Time Commuter Guided Navigation:** Built specifically for first-time Pink Line riders—alerts you about the **4 non-stop pending stations**, guides your **150m District Court interchange walk**, warns when to use the **One Pune NCMC card** instead of Dual-QR tickets, and shows the exact **PMPML / MetroZip feeder bus** outside your exit gate.
 4. **DigiLocker-Based Aadhaar Verification (Zero Raw Data Saved):** Optional 1-tap DigiLocker consent flow creates an encrypted **HMAC-SHA256 KYC badge** without ever storing Aadhaar numbers.
 5. **Opt-In Face Entry Check-In + QR Fallback:** Consenting commuters can breeze through station entry via webcam/photo **Face Entry Check-In** (like *DigiYatra*)—or always use the standard **QR Check-In**. One tap deletes your face profile anytime.
@@ -113,7 +129,7 @@ sequenceDiagram
 7. **Gemini-Triaged Complaint Register:** Report crowded coaches, missing feeder buses, dual-QR delays, or lack of parking in 10 seconds. Gemini automatically classifies severity and groups duplicate reports for station managers.
 
 ### B. For Workplaces (`Company Interface` — Zero HR Uploads Needed)
-* **Bottom-Up Collective Insights:** Individual riders optionally tag their workplace (`Infosys`, `Wipro`, `TCS`, etc.). Once a threshold of commuters join, MetroPulse automatically generates an **anonymized shift-wave dashboard**—showing peak arrival pressure, **Scope-3 CO₂ avoided**, and how staggering shifts by 30 minutes cuts crowding—without exposing any employee's personal schedule.
+* **Bottom-Up Collective Insights:** Individual riders optionally tag their workplace (`Infosys`, `Wipro`, `TCS`, etc.). Once a threshold of commuters join, MahaCommute automatically generates an **anonymized shift-wave dashboard**—showing peak arrival pressure, **Scope-3 CO₂ avoided**, and how staggering shifts by 30 minutes cuts crowding—without exposing any employee's personal schedule.
 
 ### C. For Pune Metro & Feeder Operators (`Metro Authority Command Centre`)
 * **23-Station × Hour `Heatmap`:** Clearly separates **Scheduled ($S$)**, **Expected Show-ups ($S_{\text{eff}}$)**, **Unscheduled Riders ($U_{\text{adj}}$)**, and **Total Forecast ($D$)** with `[p10–p90]` confidence intervals across all 19 active + 4 upcoming stations.
@@ -123,7 +139,7 @@ sequenceDiagram
 
 ---
 
-## 6. Tech Stack
+## 7. Tech Stack
 
 * **Frontend:** React 19 · Vite · TypeScript · Tailwind CSS v4 · Lucide React · Recharts · `qrcode.react`
 * **Backend:** Python 3.13 (`uv`) · FastAPI · Pydantic v2 · SQLAlchemy 2.0 · NumPy · Pandas
@@ -133,25 +149,25 @@ sequenceDiagram
 
 ---
 
-## 7. Repository Structure
+## 8. Repository Structure
 
 ```text
 Maha-Metro/
-├── README.md                         # Layman guide, workflows & visual architecture
+├── README.md                         # Layman guide, UX design, workflows & architecture
 ├── .gitignore                        # Secret, venv, DB & build exclusions
 ├── .env.example                      # Environment variable template
 └── docs/
-    ├── SPEC_AND_ARCHITECTURE.md      # Full ER diagram, state flows, math & API contracts
+    ├── SPEC_AND_ARCHITECTURE.md      # Full ER diagram, state flows, math, UX & API contracts
     └── RESEARCH_PINK_LINE.md         # Verified Dec 2026 Pink Line & global TDM research
 ```
 
 ---
 
-## 8. Documentation Index
+## 9. Documentation Index
 
-* **[SPEC_AND_ARCHITECTURE.md](./docs/SPEC_AND_ARCHITECTURE.md):** Complete ER database diagram, task/SOS state machines, deterministic `D = Σ P_u + U_adj` & Stepwise Link-Load equations, Pydantic Gemini schemas, DPDP security boundaries, REST endpoints, and Cloud Run deployment spec.
+* **[SPEC_AND_ARCHITECTURE.md](./docs/SPEC_AND_ARCHITECTURE.md):** Complete ER database diagram, task/SOS state machines, deterministic `D = Σ P_u + U_adj` & Stepwise Link-Load equations, Pydantic Gemini schemas, DPDP security boundaries, REST endpoints, seamless UX architecture, and Cloud Run deployment spec.
 * **[RESEARCH_PINK_LINE.md](./docs/RESEARCH_PINK_LINE.md):** Verified 23-station Pink Line table (19 active vs. 4 Jan-2027 stations), rolling stock limits, District Court interchange data, Hinjawadi feeder routes, and global demand-shaping case studies (Singapore, Hong Kong, Tokyo, BART).
 
 ---
 
-*Built with Gemini for Pune Metro Pink Line commuters and operators — **MetroPulse AI**.*
+*Built with Gemini for Pune Metro Pink Line commuters and operators — **MahaCommute**.*
