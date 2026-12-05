@@ -1,12 +1,12 @@
 import React from 'react';
 import { Station } from '../types/metro';
 
-/** Official Pune Metro Logo Emblem */
-export const PuneMetroLogo: React.FC<{ className?: string }> = ({ className = 'w-12 h-12' }) => (
+/** Official Pune Metro Logo Emblem (Prominent & Crisp) */
+export const PuneMetroLogo: React.FC<{ className?: string }> = ({ className = 'w-14 h-14' }) => (
   <img
     src="/pune-metro-logo.png"
-    alt="Pune Metro"
-    className={`${className} rounded-xl bg-white object-contain p-1 border border-slate-200 shadow-xs shrink-0`}
+    alt="Maha Metro Pune Metro Logo"
+    className={`${className} rounded-2xl bg-white object-contain p-1 border border-slate-200/90 shadow-sm shrink-0`}
   />
 );
 

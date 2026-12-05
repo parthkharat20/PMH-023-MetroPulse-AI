@@ -90,7 +90,7 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen text-slate-900 flex flex-col md:flex-row pb-16 md:pb-0">
-      {/* Visible Real Pune Pink Line Train Platform Background + Soft Frosted Readability Veil */}
+      {/* Real Pune Pink Line Train Platform Background */}
       <div
         aria-hidden="true"
         className="fixed inset-0 -z-20 bg-cover bg-center pointer-events-none"
@@ -98,16 +98,16 @@ export default function App() {
       />
       <div
         aria-hidden="true"
-        className="fixed inset-0 -z-10 bg-gradient-to-br from-white/75 via-slate-50/70 to-pink-50/65 backdrop-blur-[1.5px] pointer-events-none"
+        className="fixed inset-0 -z-10 bg-white/45 backdrop-blur-[1px] pointer-events-none"
       />
       {/* Desktop Web App Sidebar */}
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white/95 backdrop-blur-md border-r border-slate-200/90 shadow-xs z-30">
-        <div className="p-4 border-b border-slate-100 flex items-center gap-3.5">
-          <PuneMetroLogo className="w-12 h-12" />
+      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white/90 backdrop-blur-md border-r border-slate-200/80 shadow-sm z-30">
+        <div className="p-4 border-b border-slate-100 flex items-center gap-3">
+          <PuneMetroLogo className="w-16 h-16" />
           <div className="min-w-0">
             <h1 className="text-base font-bold text-slate-900 leading-tight tracking-tight">MahaCommute</h1>
-            <p className="text-[11px] font-semibold text-pink-700 mt-0.5">Pune Metro · Pink Line</p>
-            <p className="text-[10px] text-slate-500">Line 3 Intelligence</p>
+            <p className="text-[11px] font-bold text-pink-700 tracking-wide uppercase mt-0.5">Pune Metro</p>
+            <p className="text-[10px] text-slate-500">Pink Line · Line 3</p>
           </div>
         </div>
 
@@ -119,24 +119,26 @@ export default function App() {
               onClick={() => setPage(p.id)}
               className={`w-full cursor-pointer min-h-[44px] flex items-center gap-3 px-3.5 py-2.5 text-sm font-medium rounded-xl transition-colors ${
                 page === p.id
-                  ? 'bg-slate-900 text-white font-semibold shadow-xs border-l-4 border-pink-500'
-                  : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                  ? 'bg-pink-50 text-pink-800 font-semibold border border-pink-200 shadow-xs'
+                  : 'text-slate-700 hover:bg-slate-100/80 hover:text-slate-900'
               }`}
             >
-              <span className={page === p.id ? 'text-pink-400' : 'text-slate-400'}>{p.icon}</span>
+              <span className={page === p.id ? 'text-pink-600' : 'text-slate-400'}>{p.icon}</span>
               {p.label}
             </button>
           ))}
         </nav>
 
-        <div className="p-3 m-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs space-y-1">
+        <div className="p-3 m-3 rounded-xl bg-white/95 border border-emerald-200 text-xs space-y-2 shadow-xs">
           <div className="flex items-center gap-1.5 font-semibold text-emerald-900">
             <Leaf className="w-4 h-4 text-emerald-600" /> Green City
           </div>
-          <p className="text-emerald-800 text-[11px]">Predict. Plan. Move.</p>
-          <span className="inline-block font-mono text-[10px] px-2 py-0.5 rounded bg-white text-pink-700 border border-pink-200">
-            PINK LINE · PROTOTYPE
-          </span>
+          <p className="text-emerald-800 text-[11px]">Greener Tomorrow</p>
+          <img
+            src="/pune-pink-line-train.jpg"
+            alt="Pune Pink Line Train"
+            className="w-full h-14 object-cover rounded-lg border border-slate-200"
+          />
         </div>
       </aside>
 
@@ -146,16 +148,17 @@ export default function App() {
         <header className="sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80">
           <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5 md:hidden">
-              <PuneMetroLogo className="w-9 h-9" />
+              <PuneMetroLogo className="w-11 h-11" />
               <div>
                 <div className="text-sm font-bold text-slate-900">MahaCommute</div>
-                <div className="text-[10px] font-medium text-pink-700">Pune Metro · Pink Line</div>
+                <div className="text-[10px] font-bold text-pink-700">PUNE METRO · PINK LINE</div>
               </div>
             </div>
 
-            <div className="hidden md:flex items-center gap-2 text-xs text-slate-600">
-              <span className="inline-block w-2 h-2 rounded-full bg-pink-500" />
-              <span className="font-medium text-slate-800">Pink Line Live Demo</span>
+            <div className="hidden md:flex items-center gap-2.5 text-xs text-slate-700">
+              <PuneMetroLogo className="w-9 h-9" />
+              <span className="inline-block w-2 h-2 rounded-full bg-pink-600" />
+              <span className="font-semibold text-slate-900">Pune Metro Pink Line · Live</span>
               <span className="text-slate-400">·</span>
               <span>District Court ↔ Maan (19/23 Active)</span>
             </div>

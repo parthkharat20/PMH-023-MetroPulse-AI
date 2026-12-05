@@ -92,21 +92,28 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onR
         </div>
       )}
 
-      {/* Clean Pune Metro Hero Banner (Aligned with TS22 Pink Line Train Livery) */}
-      <section className="relative overflow-hidden rounded-2xl border border-slate-300/80 bg-slate-900 text-white min-h-[164px] flex items-center shadow-sm">
+      {/* Clean Pune Metro Hero Banner + Real Pink Line Train Photo */}
+      <section className="relative overflow-hidden rounded-2xl border border-white/60 bg-slate-900 text-white min-h-[172px] flex items-center shadow-md">
         <img
           src="/pune-pink-line-train.jpg"
           alt="Real Pune Metro Line 3 Pink Line train at station platform"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-80"
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-85"
           onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
         />
-        <div className="relative z-10 p-5 w-full bg-gradient-to-r from-slate-950/90 via-slate-900/65 to-slate-950/35 flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20">
-              <span className="w-1.5 h-1.5 rounded-full bg-pink-400" /> Pink Line · Live
-            </span>
-            <h2 className="text-xl sm:text-2xl font-bold mt-1.5">Good Morning, {firstName}</h2>
-            <p className="text-xs sm:text-sm text-slate-200 mt-0.5">Smarter commutes. Less crowding.</p>
+        <div className="relative z-10 p-5 w-full bg-gradient-to-r from-slate-950/90 via-fuchsia-950/55 to-slate-950/35 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex items-center gap-4">
+            <img
+              src="/pune-metro-logo.png"
+              alt="Pune Metro Emblem"
+              className="w-16 h-16 rounded-2xl bg-white p-1.5 shadow-md hidden sm:block object-contain"
+            />
+            <div>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-pink-600/90 text-white border border-pink-400/50">
+                <span className="w-1.5 h-1.5 rounded-full bg-white" /> Pink Line · Live
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold mt-1.5">Pune Metro · Smarter. Together.</h2>
+              <p className="text-xs sm:text-sm text-slate-200 mt-0.5">Good Morning, {firstName} — Predict. Plan. Move.</p>
+            </div>
           </div>
           {nextJourney && (
             <div className="bg-white text-slate-900 rounded-xl p-3.5 shadow-sm flex items-center gap-3">
@@ -131,15 +138,64 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onR
         </div>
       </section>
 
-      {/* Interactive Corridor */}
-      <InteractiveRouteMap
-        stations={stations}
-        originId={aiResponse?.optimization?.origin_station_id || nextJourney?.origin_station_id || 'district_court'}
-        destId={aiResponse?.optimization?.dest_station_id || nextJourney?.dest_station_id || 'hinjawadi_ph2_c2'}
-      />
+      {/* 4 Clean KPI Cards (Matching Reference Bento Layout) */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3.5 shadow-xs">
+          <div className="text-[11px] font-medium text-slate-500">Predicted Riders (Today)</div>
+          <div className="text-xl font-bold text-slate-900 font-mono mt-0.5">~50.0K</div>
+          <div className="text-[11px] text-pink-700 font-medium">Pink Line Benchmark</div>
+        </div>
+        <div className="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3.5 shadow-xs">
+          <div className="text-[11px] font-medium text-slate-500">On-Time Performance</div>
+          <div className="text-xl font-bold text-slate-900 font-mono mt-0.5">99%</div>
+          <div className="text-[11px] text-emerald-700 font-medium">5-min Peak Headway</div>
+        </div>
+        <div className="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3.5 shadow-xs">
+          <div className="text-[11px] font-medium text-slate-500">CO₂ Saved (Est.)</div>
+          <div className="text-xl font-bold text-emerald-700 font-mono mt-0.5">18%</div>
+          <div className="text-[11px] text-slate-500">Mode Shift vs Cars</div>
+        </div>
+        <div className="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3.5 shadow-xs">
+          <div className="text-[11px] font-medium text-slate-500">Expected Peak</div>
+          <div className="text-xl font-bold text-pink-700 font-mono mt-0.5">9–10 AM</div>
+          <div className="text-[11px] text-slate-500">Hinjawadi Corridor</div>
+        </div>
+      </section>
+
+      {/* Interactive Corridor + Live Station Crowd Bars */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="lg:col-span-2">
+          <InteractiveRouteMap
+            stations={stations}
+            originId={aiResponse?.optimization?.origin_station_id || nextJourney?.origin_station_id || 'district_court'}
+            destId={aiResponse?.optimization?.dest_station_id || nextJourney?.dest_station_id || 'hinjawadi_ph2_c2'}
+          />
+        </div>
+        <div className="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-xl p-4 space-y-3 shadow-xs">
+          <div className="flex items-center justify-between">
+            <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider">Station Crowd Levels</h3>
+            <span className="text-[10px] font-mono text-pink-700 font-semibold">9–10 AM Peak</span>
+          </div>
+          {[
+            { name: 'Wakad Chowk', pct: 92 },
+            { name: 'Hinjawadi Ph-2 Circle II', pct: 88 },
+            { name: 'District Court Hub', pct: 76 },
+          ].map((s) => (
+            <div key={s.name} className="space-y-1 text-xs">
+              <div className="flex justify-between font-medium text-slate-700">
+                <span>{s.name}</span>
+                <span className="font-mono font-bold text-slate-900">{s.pct}%</span>
+              </div>
+              <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div className="h-full rounded-full bg-gradient-to-r from-pink-500 to-fuchsia-600" style={{ width: `${s.pct}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* Simple Planner Card */}
-      <section className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
+      <section className="bg-white/92 backdrop-blur-md border border-slate-200/80 rounded-2xl p-5 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-blue-700" />
