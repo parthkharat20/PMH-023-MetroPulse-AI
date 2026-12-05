@@ -93,7 +93,7 @@ export const RouteMapPage: React.FC<Props> = ({ user, stations }) => {
           {guide.steps.map((st: any) => (
             <div key={st.step} className="bg-white border border-slate-200 rounded-xl p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="w-7 h-7 rounded-full bg-pink-600 text-white text-xs font-bold flex items-center justify-center">
+                <span className="w-7 h-7 rounded-full bg-blue-800 text-white text-xs font-bold flex items-center justify-center">
                   {st.step}
                 </span>
                 {st.step === 1 && <CreditCard className="w-4 h-4 text-blue-700" />}

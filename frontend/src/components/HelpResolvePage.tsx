@@ -66,7 +66,7 @@ export const HelpResolvePage: React.FC<Props> = ({ user, stations, grievances, o
               onClick={() => setSelectedTile(tile)}
               className={`cursor-pointer min-h-[76px] p-3 rounded-xl border flex flex-col items-center justify-center gap-1.5 text-xs font-semibold transition-colors ${
                 selectedTile.id === tile.id
-                  ? 'border-pink-600 bg-pink-50 text-pink-800'
+                  ? 'border-blue-700 bg-blue-50 text-blue-900'
                   : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'
               }`}
             >

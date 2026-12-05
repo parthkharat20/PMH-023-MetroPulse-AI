@@ -361,7 +361,7 @@ export const BiometricKioskPanel: React.FC<Props> = ({
                 type="button"
                 onClick={handleFaceEnroll}
                 disabled={busy}
-                className="cursor-pointer min-h-[44px] px-4 py-2 text-sm font-medium bg-pink-600 text-white rounded hover:bg-pink-700"
+                className="cursor-pointer min-h-[44px] px-4 py-2 text-sm font-medium bg-blue-800 text-white rounded hover:bg-blue-900"
               >
                 Enroll Face Template
               </button>

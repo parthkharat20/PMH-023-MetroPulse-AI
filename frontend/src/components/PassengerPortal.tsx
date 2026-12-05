@@ -21,16 +21,22 @@ interface Props {
   onGoToGate: () => void;
 }
 
+const WEEK_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
 export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onRefresh, onGoToGate }) => {
-  const [prompt, setPrompt] = useState(
-    'Infosys Phase 2 by 10 AM from District Court Mon-Fri, Wed WFH',
-  );
+  const [prompt, setPrompt] = useState('Infosys Phase 2 by 10 AM from District Court');
+  const [selectedDays, setSelectedDays] = useState<string[]>(['Mon', 'Tue', 'Thu', 'Fri']);
   const [rosterFile, setRosterFile] = useState<File | null>(null);
   const [aiResponse, setAiResponse] = useState<{ ai_engine: string; extracted: any; optimization: OptimizationResult } | null>(null);
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const nextJourney = journeys.find((j) => j.status === 'CONFIRMED' || j.status === 'CHECKED_IN');
+  const firstName = user.display_name.split(' ')[0];
+
+  const toggleDay = (d: string) => {
+    setSelectedDays((prev) => (prev.includes(d) ? prev.filter((x) => x !== d) : [...prev, d]));
+  };
 
   const handlePlan = async (customText?: string) => {
     setBusy(true);
@@ -38,7 +44,7 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onR
     try {
       const fd = new FormData();
       fd.append('user_id', user.user_id);
-      fd.append('prompt_text', customText ?? prompt);
+      fd.append('prompt_text', customText ?? `${prompt} on ${selectedDays.join(', ')}`);
       if (rosterFile) fd.append('roster_image', rosterFile);
       const res = await api.planWithAi(fd);
       setAiResponse(res);
@@ -64,8 +70,8 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onR
         recommended_departure: useGreenWindow ? opt.recommended_departure : opt.baseline_departure,
         slot_bucket: opt.slot_bucket,
         flexibility_mins: ext.flexibility_mins,
-        recurrence_days: ext.working_days || ['Mon', 'Tue', 'Thu', 'Fri'],
-        wfh_days: ext.wfh_days || [],
+        recurrence_days: selectedDays,
+        wfh_days: WEEK_DAYS.filter((d) => !selectedDays.includes(d)),
         passenger_hours_saved: useGreenWindow ? opt.passenger_hours_saved : 0.05,
         optimizer_note: opt.feeder_connection,
       });
@@ -86,56 +92,64 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onR
         </div>
       )}
 
-      {/* Next Ride Card */}
-      {nextJourney && (
-        <section className="bg-white border border-pink-200 rounded-xl p-4 shadow-xs flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-pink-600 text-white">
-              <TrainFront className="w-5 h-5" />
-            </div>
-            <div>
-              <div className="text-[11px] font-mono uppercase text-pink-700 font-semibold">
-                Next Ride · {nextJourney.recommended_departure} · ₹{nextJourney.estimated_fare_inr}
-              </div>
-              <div className="text-base font-bold text-slate-900">
-                {nextJourney.origin_name} <ArrowRight className="inline w-4 h-4 mx-1 text-slate-400" /> {nextJourney.dest_name}
-              </div>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1.5 rounded-lg">
-              <Leaf className="w-3.5 h-3.5" /> {user.green_credits} pts
+      {/* Clean Pune Metro Hero Banner (Restrained Neutral-Navy Look) */}
+      <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 text-white min-h-[148px] flex items-center">
+        <img
+          src="/pune-metro-hero.jpg"
+          alt="Pune Metro Line 3 train on elevated viaduct"
+          className="absolute inset-0 w-full h-full object-cover opacity-55"
+          onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+        />
+        <div className="relative z-10 p-5 w-full bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-transparent flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20">
+              <span className="w-1.5 h-1.5 rounded-full bg-pink-400" /> Pink Line · Live
             </span>
-            <button
-              type="button"
-              onClick={onGoToGate}
-              className="cursor-pointer min-h-[40px] px-4 py-2 text-xs font-semibold bg-blue-800 text-white rounded-lg hover:bg-blue-900"
-            >
-              Open Gate Pass →
-            </button>
+            <h2 className="text-xl sm:text-2xl font-bold mt-1.5">Good Morning, {firstName}</h2>
+            <p className="text-xs sm:text-sm text-slate-200 mt-0.5">Smarter commutes. Less crowding.</p>
           </div>
-        </section>
-      )}
+          {nextJourney && (
+            <div className="bg-white text-slate-900 rounded-xl p-3.5 shadow-sm flex items-center gap-3">
+              <div className="p-2 rounded-lg bg-blue-50 text-blue-800">
+                <TrainFront className="w-5 h-5" />
+              </div>
+              <div className="text-xs">
+                <div className="font-mono text-emerald-700 font-semibold">Next Ride · {nextJourney.recommended_departure}</div>
+                <div className="font-bold text-slate-900">
+                  {nextJourney.origin_name} <ArrowRight className="inline w-3 h-3" /> {nextJourney.dest_name}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={onGoToGate}
+                className="cursor-pointer min-h-[38px] px-3 py-1.5 text-xs font-semibold bg-blue-800 text-white rounded-lg hover:bg-blue-900"
+              >
+                Gate Pass
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
 
-      {/* Visual Route Preview */}
+      {/* Interactive Corridor */}
       <InteractiveRouteMap
         stations={stations}
         originId={aiResponse?.optimization?.origin_station_id || nextJourney?.origin_station_id || 'district_court'}
         destId={aiResponse?.optimization?.dest_station_id || nextJourney?.dest_station_id || 'hinjawadi_ph2_c2'}
       />
 
-      {/* Simple One-Box AI Planner */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-4">
+      {/* Simple Planner Card */}
+      <section className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-pink-600" />
-            Plan Your Pink Line Ride
-          </h2>
+          <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
+            <Sparkles className="w-4 h-4 text-blue-700" />
+            Plan Your Journey
+          </h3>
           <div className="flex flex-wrap gap-1.5">
             {[
-              { label: 'Infosys Ph-2 · 10 AM', text: 'Infosys Phase 2 by 10 AM from District Court Mon-Fri, Wed WFH' },
-              { label: 'Wipro Ph-2 · 9:30 AM', text: 'Wipro Phase 2 by 9:30 AM from Wakad Chowk Mon-Thu' },
-              { label: 'TCS Maan · 9 AM', text: 'TCS Maan by 9 AM from Aundh Mon-Fri' },
+              { label: 'Infosys Ph-2 · 10 AM', text: 'Infosys Phase 2 by 10 AM from District Court' },
+              { label: 'Wipro Ph-2 · 9:30 AM', text: 'Wipro Phase 2 by 9:30 AM from Wakad Chowk' },
+              { label: 'TCS Maan · 9 AM', text: 'TCS Maan by 9 AM from Aundh' },
             ].map((chip) => (
               <button
                 key={chip.label}
@@ -144,7 +158,7 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onR
                   setPrompt(chip.text);
                   handlePlan(chip.text);
                 }}
-                className="cursor-pointer px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-pink-50 hover:text-pink-800 text-slate-700 rounded-full"
+                className="cursor-pointer px-3 py-1.5 text-xs font-medium bg-slate-100 hover:bg-blue-50 hover:text-blue-800 text-slate-700 rounded-full"
               >
                 {chip.label}
               </button>
@@ -152,41 +166,62 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onR
           </div>
         </div>
 
+        {/* Interactive Recurring Day Chips (from Mockup) */}
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs font-medium text-slate-500">Recurring:</span>
+          {WEEK_DAYS.map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => toggleDay(d)}
+              className={`cursor-pointer w-9 h-9 rounded-full text-xs font-semibold transition-colors ${
+                selectedDays.includes(d)
+                  ? 'bg-blue-800 text-white'
+                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+              }`}
+            >
+              {d.slice(0, 1)}
+            </button>
+          ))}
+          <span className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+            <Leaf className="w-3.5 h-3.5" /> {user.green_credits} pts
+          </span>
+        </div>
+
         <div className="flex flex-col sm:flex-row gap-2.5">
           <input
             aria-label="Where and when do you want to travel"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            className="flex-1 min-h-[44px] px-3.5 text-sm border border-slate-300 rounded-lg focus:outline-2 focus:outline-pink-600 bg-white"
+            className="flex-1 min-h-[44px] px-3.5 text-sm border border-slate-300 rounded-xl focus:outline-2 focus:outline-blue-700 bg-white"
             placeholder="e.g. Infosys Phase 2 by 10 AM from District Court..."
           />
-          <label className="cursor-pointer min-h-[44px] px-3.5 py-2 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg flex items-center justify-center gap-1.5 hover:bg-slate-100">
+          <label className="cursor-pointer min-h-[44px] px-3.5 py-2 text-xs font-medium bg-slate-50 border border-slate-300 rounded-xl flex items-center justify-center gap-1.5 hover:bg-slate-100">
             <FileImage className="w-4 h-4 text-blue-700" />
-            {rosterFile ? rosterFile.name.slice(0, 12) : 'Roster Photo'}
+            {rosterFile ? rosterFile.name.slice(0, 12) : 'Roster'}
             <input type="file" accept="image/*" onChange={(e) => setRosterFile(e.target.files?.[0] || null)} className="hidden" />
           </label>
           <button
             type="button"
             onClick={() => handlePlan()}
             disabled={busy}
-            className="cursor-pointer min-h-[44px] px-5 py-2 text-sm font-semibold bg-pink-600 text-white rounded-lg hover:bg-pink-700"
+            className="cursor-pointer min-h-[44px] px-5 py-2 text-sm font-semibold bg-blue-800 text-white rounded-xl hover:bg-blue-900"
           >
-            {busy ? 'Checking...' : 'Find Best Train'}
+            {busy ? 'Checking...' : 'Plan with Gemini'}
           </button>
         </div>
 
-        {/* Visual Ticket Choice + 3-Coach Preview */}
         {aiResponse && aiResponse.optimization.feasible && (
           <div className="space-y-3 pt-2 border-t border-slate-100">
             <ThreeCoachVisualizer
               loadPct={aiResponse.optimization.recommended_load_pct}
-              label={`Recommended ${aiResponse.optimization.recommended_departure} Train Preview`}
+              label={`Train at ${aiResponse.optimization.recommended_departure}`}
             />
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
                 <div>
-                  <div className="text-xs text-slate-500">Usual Train</div>
+                  <div className="text-xs text-slate-500">Standard Train</div>
                   <div className="text-lg font-bold text-slate-900">{aiResponse.optimization.baseline_departure}</div>
                   <div className="text-xs text-amber-700 font-semibold">{aiResponse.optimization.baseline_load_pct}% Full</div>
                 </div>
@@ -220,15 +255,15 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onR
         )}
       </section>
 
-      {/* Compact Upcoming Rides */}
-      <section className="bg-white border border-slate-200 rounded-xl p-4 space-y-2.5">
+      {/* Booked Rides */}
+      <section className="bg-white border border-slate-200 rounded-2xl p-4 space-y-2.5">
         <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
           <CalendarClock className="w-4 h-4 text-blue-700" />
           Booked Rides ({journeys.length})
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           {journeys.map((j) => (
-            <div key={j.journey_id} className="p-3 rounded-lg border border-slate-200 flex items-center justify-between text-xs">
+            <div key={j.journey_id} className="p-3 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
               <div>
                 <div className="font-semibold text-slate-900">{j.origin_name} → {j.dest_name}</div>
                 <div className="text-slate-500 font-mono">{j.recommended_departure} · {j.status}</div>
@@ -237,7 +272,7 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onR
                 <button
                   type="button"
                   onClick={async () => { await api.patchJourney(j.journey_id, 'CANCEL'); onRefresh(); }}
-                  className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 text-red-700 border border-red-200 rounded hover:bg-red-50"
+                  className="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 text-red-700 border border-red-200 rounded-lg hover:bg-red-50"
                 >
                   <XCircle className="w-3.5 h-3.5" /> Cancel
                 </button>
