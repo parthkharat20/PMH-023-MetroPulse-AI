@@ -1,0 +1,400 @@
+import React, { useRef, useState } from 'react';
+import {
+  Camera,
+  CheckCircle2,
+  QrCode,
+  ShieldAlert,
+  ShieldCheck,
+  Trash2,
+  Upload,
+  UserCheck,
+  LogOut,
+} from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import { api } from '../api/client';
+import { Journey, Station, UserProfile } from '../types/metro';
+
+interface Props {
+  user: UserProfile;
+  stations: Station[];
+  journeys: Journey[];
+  onRefresh: () => void;
+  showKioskMode?: boolean;
+}
+
+export const BiometricKioskPanel: React.FC<Props> = ({
+  user,
+  stations,
+  journeys,
+  onRefresh,
+  showKioskMode = false,
+}) => {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [cameraActive, setCameraActive] = useState(false);
+  const [capturedB64, setCapturedB64] = useState<string>('');
+  const [consentChecked, setConsentChecked] = useState(false);
+  const [last4, setLast4] = useState('4829');
+  const [stationId, setStationId] = useState(user.preferred_origin_id || 'district_court');
+  const [eventType, setEventType] = useState<'CHECK_IN' | 'CHECK_OUT'>('CHECK_IN');
+  const [statusMsg, setStatusMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const activeJourney = journeys.find((j) =>
+    eventType === 'CHECK_OUT' ? j.status === 'CHECKED_IN' : j.status === 'CONFIRMED',
+  );
+
+  const startCamera = async () => {
+    setStatusMsg(null);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: 320, height: 240 } });
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+        setCameraActive(true);
+      }
+    } catch {
+      setStatusMsg({ type: 'err', text: 'Camera unavailable in browser. Upload a test photo or use QR Check-In below.' });
+    }
+  };
+
+  const stopCamera = () => {
+    const stream = videoRef.current?.srcObject as MediaStream | null;
+    stream?.getTracks().forEach((t) => t.stop());
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setCameraActive(false);
+  };
+
+  const captureFrame = () => {
+    if (!videoRef.current || !canvasRef.current) return;
+    const ctx = canvasRef.current.getContext('2d');
+    if (!ctx) return;
+    ctx.drawImage(videoRef.current, 0, 0, 160, 120);
+    const dataUrl = canvasRef.current.toDataURL('image/jpeg', 0.85);
+    setCapturedB64(dataUrl);
+    stopCamera();
+  };
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setCapturedB64(String(reader.result || ''));
+    reader.readAsDataURL(file);
+  };
+
+  // Generates a deterministic demo selfie canvas if user wants 1-click camera-free demo test
+  const useDemoPortrait = () => {
+    const c = document.createElement('canvas');
+    c.width = 96;
+    c.height = 96;
+    const ctx = c.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = user.user_id === 'usr_priya' ? '#E0E7FF' : '#FEF3C7';
+      ctx.fillRect(0, 0, 96, 96);
+      ctx.fillStyle = user.user_id === 'usr_priya' ? '#1E40AF' : '#B45309';
+      ctx.beginPath();
+      ctx.arc(48, 38, 18, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillRect(26, 62, 44, 28);
+      setCapturedB64(c.toDataURL('image/jpeg', 0.9));
+    }
+  };
+
+  const handleDigiLocker = async () => {
+    setBusy(true);
+    setStatusMsg(null);
+    try {
+      const res = await api.verifyDigiLocker(user.user_id, last4);
+      setStatusMsg({ type: 'ok', text: `DigiLocker KYC Token Issued (${res.kyc_token_prefix}...). Zero raw Aadhaar stored.` });
+      onRefresh();
+    } catch (e: any) {
+      setStatusMsg({ type: 'err', text: e.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleFaceEnroll = async () => {
+    if (!consentChecked || !capturedB64) {
+      setStatusMsg({ type: 'err', text: 'Please check explicit consent and capture/upload a face image first.' });
+      return;
+    }
+    setBusy(true);
+    setStatusMsg(null);
+    try {
+      const res = await api.enrollFace(user.user_id, capturedB64);
+      setStatusMsg({ type: 'ok', text: `${res.notice} (${res.adapter_mode})` });
+      onRefresh();
+    } catch (e: any) {
+      setStatusMsg({ type: 'err', text: e.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleRevokeFace = async () => {
+    setBusy(true);
+    try {
+      await api.revokeFace(user.user_id);
+      setCapturedB64('');
+      setStatusMsg({ type: 'ok', text: 'Biometric template permanently deleted. QR Check-In remains active.' });
+      onRefresh();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleVerifyGate = async (method: 'FACE' | 'QR' | 'ASSISTED') => {
+    setBusy(true);
+    setStatusMsg(null);
+    try {
+      const payload = {
+        idempotency_key: `gate-${user.user_id}-${eventType}-${Date.now()}`,
+        user_id: user.user_id,
+        journey_id: activeJourney?.journey_id || null,
+        station_id: stationId,
+        verification_method: method,
+        image_base64: method === 'FACE' ? capturedB64 : null,
+        qr_token: method === 'QR' ? activeJourney?.qr_token || 'MC-QR-DEMO' : null,
+      };
+      const res = eventType === 'CHECK_IN' ? await api.checkIn(payload) : await api.checkOut(payload);
+      if (res.verification_status === 'VERIFIED') {
+        const extra = res.elapsed_station_minutes ? ` · Station-to-station duration: ${res.elapsed_station_minutes} min` : '';
+        setStatusMsg({
+          type: 'ok',
+          text: `${eventType} VERIFIED via ${res.verification_method} (${res.adapter_label}, conf ${res.match_confidence})${extra}`,
+        });
+        onRefresh();
+      } else {
+        setStatusMsg({ type: 'err', text: res.reason || 'Verification failed. Try QR fallback.' });
+      }
+    } catch (e: any) {
+      setStatusMsg({ type: 'err', text: e.message });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="bg-white border border-blue-100 rounded-lg p-5 shadow-xs space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-blue-800 bg-blue-50 px-2.5 py-1 rounded">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            {showKioskMode ? 'Station Check-In / Check-Out Kiosk' : 'Trust, DigiLocker KYC & 1-to-1 Face Entry'}
+          </span>
+          <h2 className="text-lg font-semibold text-slate-900 mt-1.5">
+            {showKioskMode ? 'Passenger-Initiated Station Verification' : 'Optional Express Gate Verification'}
+          </h2>
+        </div>
+        <span className="text-xs font-mono px-2.5 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200">
+          SIMULATED DEMO BIOMETRIC ADAPTER
+        </span>
+      </div>
+
+      {statusMsg && (
+        <div
+          role="status"
+          className={`p-3 rounded-md text-sm flex items-start gap-2 ${
+            statusMsg.type === 'ok'
+              ? 'bg-emerald-50 text-emerald-900 border border-emerald-200'
+              : 'bg-red-50 text-red-900 border border-red-200'
+          }`}
+        >
+          {statusMsg.type === 'ok' ? <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" /> : <ShieldAlert className="w-4 h-4 mt-0.5 shrink-0" />}
+          <span>{statusMsg.text}</span>
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Left: DigiLocker + Consented Face Enrollment */}
+        <div className="space-y-4 border border-slate-200 rounded-md p-4 bg-slate-50/50">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-slate-900">1. DigiLocker Aadhaar KYC (Tokenized)</h3>
+            {user.digilocker_verified ? (
+              <span className="text-xs font-medium text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">KYC Verified</span>
+            ) : (
+              <span className="text-xs text-slate-500">Optional</span>
+            )}
+          </div>
+          {!user.digilocker_verified && (
+            <div className="flex flex-wrap items-center gap-2">
+              <label className="text-xs text-slate-600" htmlFor="last4-aadhaar">Demo Last 4:</label>
+              <input
+                id="last4-aadhaar"
+                value={last4}
+                onChange={(e) => setLast4(e.target.value.slice(0, 4))}
+                maxLength={4}
+                className="w-20 px-2.5 py-2 text-sm font-mono border border-slate-300 rounded bg-white"
+              />
+              <button
+                type="button"
+                onClick={handleDigiLocker}
+                disabled={busy}
+                className="cursor-pointer min-h-[44px] px-4 py-2 text-sm font-medium bg-blue-800 text-white rounded hover:bg-blue-900 focus:outline-2 focus:outline-blue-600"
+              >
+                Verify via DigiLocker
+              </button>
+            </div>
+          )}
+          <p className="text-xs text-slate-600">
+            Generates a salted HMAC-SHA256 verification token. Raw Aadhaar numbers are never saved.
+          </p>
+
+          <hr className="border-slate-200" />
+
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-semibold text-slate-900">2. Opt-In 1-to-1 Face Enrollment</h3>
+            {user.consent_face_checkin && (
+              <button
+                type="button"
+                onClick={handleRevokeFace}
+                className="cursor-pointer inline-flex items-center gap-1 text-xs text-red-700 hover:underline font-medium"
+              >
+                <Trash2 className="w-3.5 h-3.5" /> Revoke &amp; Delete Template
+              </button>
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={cameraActive ? captureFrame : startCamera}
+              className="cursor-pointer min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-slate-300 rounded hover:bg-slate-100"
+            >
+              <Camera className="w-4 h-4 text-blue-700" />
+              {cameraActive ? 'Capture Frame' : 'Open Camera'}
+            </button>
+            <label className="cursor-pointer min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-slate-300 rounded hover:bg-slate-100">
+              <Upload className="w-4 h-4 text-blue-700" />
+              Upload Photo
+              <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+            </label>
+            <button
+              type="button"
+              onClick={useDemoPortrait}
+              className="cursor-pointer min-h-[44px] px-3 py-2 text-xs font-medium bg-slate-200 text-slate-800 rounded hover:bg-slate-300"
+            >
+              Use Demo Portrait
+            </button>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <video ref={videoRef} className={`w-28 h-20 rounded border bg-black object-cover ${cameraActive ? 'block' : 'hidden'}`} muted playsInline />
+            <canvas ref={canvasRef} width={160} height={120} className="hidden" />
+            {capturedB64 && (
+              <img src={capturedB64} alt="Captured verification preview" className="w-20 h-20 rounded border border-blue-200 object-cover" />
+            )}
+          </div>
+
+          {!user.consent_face_checkin && (
+            <div className="space-y-2">
+              <label className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={consentChecked}
+                  onChange={(e) => setConsentChecked(e.target.checked)}
+                  className="mt-0.5"
+                />
+                <span>
+                  I explicitly consent to isolated one-to-one face template storage for voluntary gate check-in (withdrawal anytime; QR remains available).
+                </span>
+              </label>
+              <button
+                type="button"
+                onClick={handleFaceEnroll}
+                disabled={busy}
+                className="cursor-pointer min-h-[44px] px-4 py-2 text-sm font-medium bg-pink-600 text-white rounded hover:bg-pink-700"
+              >
+                Enroll Face Template
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Right: Station Gate Verification (Face OR QR OR Assisted) */}
+        <div className="space-y-4 border border-slate-200 rounded-md p-4">
+          <h3 className="text-sm font-semibold text-slate-900">3. Station Gate Check-In / Check-Out</h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="kiosk-station" className="block text-xs font-medium text-slate-600 mb-1">Station</label>
+              <select
+                id="kiosk-station"
+                value={stationId}
+                onChange={(e) => setStationId(e.target.value)}
+                className="w-full min-h-[44px] px-2.5 text-sm border border-slate-300 rounded bg-white"
+              >
+                {stations.filter((s) => s.is_operational).map((s) => (
+                  <option key={s.station_id} value={s.station_id}>{s.station_name}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-600 mb-1">Event Type</label>
+              <div className="flex rounded border border-slate-300 overflow-hidden min-h-[44px]">
+                {(['CHECK_IN', 'CHECK_OUT'] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => setEventType(t)}
+                    className={`cursor-pointer flex-1 text-xs font-semibold ${
+                      eventType === t ? 'bg-blue-800 text-white' : 'bg-white text-slate-700'
+                    }`}
+                  >
+                    {t === 'CHECK_IN' ? 'Entry Check-In' : 'Exit Check-Out'}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="p-3 rounded bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div className="text-xs space-y-0.5">
+              <div className="font-semibold text-slate-800">
+                {activeJourney ? `${activeJourney.origin_name} -> ${activeJourney.dest_name}` : 'Unscheduled Walk-In Verification'}
+              </div>
+              <div className="text-slate-600 font-mono">
+                {activeJourney ? `Pass: ${activeJourney.qr_token} · Dep ${activeJourney.recommended_departure}` : 'Records aggregate arrival without double-counting'}
+              </div>
+            </div>
+            <QRCodeSVG value={activeJourney?.qr_token || `MC-QR-${user.user_id}`} size={56} />
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => handleVerifyGate('FACE')}
+              disabled={busy}
+              className="cursor-pointer min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-blue-800 text-white rounded hover:bg-blue-900"
+            >
+              <UserCheck className="w-4 h-4" />
+              1-to-1 Face {eventType === 'CHECK_IN' ? 'Check-In' : 'Check-Out'}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleVerifyGate('QR')}
+              disabled={busy}
+              className="cursor-pointer min-h-[44px] inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-white border border-slate-300 text-slate-800 rounded hover:bg-slate-100"
+            >
+              <QrCode className="w-4 h-4" />
+              QR Pass Fallback
+            </button>
+            <button
+              type="button"
+              onClick={() => handleVerifyGate('ASSISTED')}
+              disabled={busy}
+              className="cursor-pointer min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-slate-100 text-slate-700 rounded hover:bg-slate-200"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Staff Assisted
+            </button>
+          </div>
+          <p className="text-xs text-slate-500">
+            Check-in proves station arrival (never auto-implies train boarding). Verification happens strictly server-side with unique idempotency keys.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+};
