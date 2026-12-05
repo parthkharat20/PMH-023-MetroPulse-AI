@@ -10,6 +10,60 @@ export const PuneMetroLogo: React.FC<{ className?: string }> = ({ className = 'w
   />
 );
 
+/** 3D Perspective Animated Pune Pink Line Metro Train Gliding on Curved Viaduct */
+export const PuneTrain3DTrack: React.FC<{ subtitle?: string }> = ({ subtitle = 'Pink Line Express · Approaching Gate' }) => (
+  <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-fuchsia-950/90 border border-slate-700/60 px-5 py-3 text-white shadow-sm">
+    {/* Curved Pink Line Wave Accent */}
+    <svg viewBox="0 0 600 70" preserveAspectRatio="none" className="absolute inset-0 w-full h-full opacity-25 pointer-events-none" aria-hidden="true">
+      <path d="M0 45 Q 150 10, 300 40 T 600 28 L 600 70 L 0 70 Z" fill="#EC4899" />
+    </svg>
+
+    <div className="relative z-10 flex items-center justify-between text-[11px] font-mono mb-1.5">
+      <span className="inline-flex items-center gap-1.5 text-pink-300 font-semibold">
+        <span className="w-2 h-2 rounded-full bg-pink-400 animate-pulse" />
+        {subtitle}
+      </span>
+      <span className="text-slate-300">3-Coach Alstom Metropolis · 85 km/h</span>
+    </div>
+
+    {/* Gliding 3D Train SVG */}
+    <div className="relative h-12 overflow-hidden">
+      <div className="absolute inset-x-0 bottom-1.5 h-1 rounded-full bg-gradient-to-r from-sky-400/40 via-pink-500/80 to-sky-400/40" />
+      <div className="animate-train-3d w-72">
+        <svg viewBox="0 0 320 44" className="w-72 h-11 drop-shadow-lg" role="img" aria-label="Animated 3D Pune Metro Pink Line train">
+          {/* Coach 1 */}
+          <rect x="6" y="8" width="90" height="26" rx="8" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
+          <rect x="6" y="23" width="90" height="5" fill="#DB2777" />
+          <rect x="14" y="13" width="16" height="8" rx="2" fill="#0F172A" />
+          <rect x="36" y="13" width="18" height="8" rx="2" fill="#0F172A" />
+          <rect x="60" y="13" width="18" height="8" rx="2" fill="#0F172A" />
+          {/* Coach 2 */}
+          <rect x="102" y="8" width="92" height="26" rx="8" fill="#F8FAFC" stroke="#CBD5E1" strokeWidth="1.5" />
+          <rect x="102" y="23" width="92" height="5" fill="#DB2777" />
+          <rect x="112" y="13" width="18" height="8" rx="2" fill="#0F172A" />
+          <rect x="136" y="13" width="18" height="8" rx="2" fill="#0F172A" />
+          <rect x="160" y="13" width="18" height="8" rx="2" fill="#0F172A" />
+          {/* Aerodynamic Lead Cab (Coach 3) */}
+          <path d="M200 8 H282 C298 8 310 18 314 34 H200 Z" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="1.5" />
+          <path d="M200 23 H308 L311 28 H200 Z" fill="#DB2777" />
+          <path d="M276 11 L304 20 L292 22 L276 22 Z" fill="#0F172A" />
+          <rect x="210" y="13" width="20" height="8" rx="2" fill="#0F172A" />
+          <rect x="236" y="13" width="20" height="8" rx="2" fill="#0F172A" />
+          {/* Headlight Glow */}
+          <circle cx="309" cy="29" r="3" fill="#FDE047" />
+          {/* Wheels */}
+          <circle cx="24" cy="36" r="3.5" fill="#334155" />
+          <circle cx="78" cy="36" r="3.5" fill="#334155" />
+          <circle cx="122" cy="36" r="3.5" fill="#334155" />
+          <circle cx="176" cy="36" r="3.5" fill="#334155" />
+          <circle cx="222" cy="36" r="3.5" fill="#334155" />
+          <circle cx="282" cy="36" r="3.5" fill="#334155" />
+        </svg>
+      </div>
+    </div>
+  </div>
+);
+
 /** Interactive Visual 3-Coach Alstom Metropolis Train Occupancy Strip */
 export const ThreeCoachVisualizer: React.FC<{ loadPct: number; label?: string }> = ({ loadPct, label }) => {
   const clamped = Math.max(8, Math.min(130, loadPct));

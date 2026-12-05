@@ -17,6 +17,8 @@ import { QRCodeSVG } from 'qrcode.react';
 import { api } from '../api/client';
 import { Journey, Station, UserProfile } from '../types/metro';
 
+import { PuneTrain3DTrack } from './MetroVisuals';
+
 interface Props {
   user: UserProfile;
   stations: Station[];
@@ -181,37 +183,40 @@ export const BiometricKioskPanel: React.FC<Props> = ({
   };
 
   return (
-    <div className="bg-white border border-blue-100 rounded-lg p-5 shadow-xs space-y-5">
+    <div className="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-3xl p-5 sm:p-6 shadow-sm space-y-5 card-3d">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
         <div>
-          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-blue-800 bg-blue-50 px-2.5 py-1 rounded">
+          <span className="inline-flex items-center gap-1.5 text-xs font-mono font-semibold uppercase tracking-wider text-blue-800 bg-blue-50 px-3 py-1 rounded-full">
             <ShieldCheck className="w-3.5 h-3.5" />
             {showKioskMode ? 'Station Check-In / Check-Out Kiosk' : 'Trust, DigiLocker KYC & 1-to-1 Face Entry'}
           </span>
-          <h2 className="text-lg font-semibold text-slate-900 mt-1.5">
+          <h2 className="text-lg font-semibold text-slate-900 mt-2">
             {showKioskMode ? 'Passenger-Initiated Station Verification' : '2-Second Express Gate Pass for Everyday Riders'}
           </h2>
         </div>
-        <span className="text-xs font-mono px-2.5 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200">
+        <span className="text-xs font-mono px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
           SIMULATED DEMO BIOMETRIC ADAPTER
         </span>
       </div>
 
+      {/* 3D Animated Pune Metro Pink Line Train Strip */}
+      <PuneTrain3DTrack subtitle="Line 3 Express Gate · Live 3D Simulator" />
+
       {/* Zero-Hesitation Privacy Guarantees for Everyday Corporate Commuters */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-        <div className="flex items-start gap-2 p-2.5 rounded bg-emerald-50/70 border border-emerald-200 text-emerald-950">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 text-emerald-950">
           <EyeOff className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
           <div>
             <strong>Zero HR / Boss Tracking:</strong> Your company never sees when you scan in or out.
           </div>
         </div>
-        <div className="flex items-start gap-2 p-2.5 rounded bg-blue-50/70 border border-blue-200 text-blue-950">
+        <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-blue-50/80 border border-blue-200 text-blue-950">
           <Lock className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
           <div>
             <strong>No CCTV Face Search:</strong> Only checks your own template when you tap at the gate.
           </div>
         </div>
-        <div className="flex items-start gap-2 p-2.5 rounded bg-slate-50 border border-slate-200 text-slate-800">
+        <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800">
           <Trash2 className="w-4 h-4 text-slate-700 shrink-0 mt-0.5" />
           <div>
             <strong>No Photos Retained:</strong> 1-tap delete anytime; QR &amp; NCMC always remain valid.
@@ -221,21 +226,21 @@ export const BiometricKioskPanel: React.FC<Props> = ({
 
       {/* 1-Tap Everyday Route Express Pass */}
       {user.consent_face_checkin && (
-        <div className="p-3.5 rounded-lg bg-blue-900 text-white flex flex-wrap items-center justify-between gap-3">
+        <div className="p-4 rounded-2xl bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900 text-white flex flex-wrap items-center justify-between gap-3 shadow-sm">
           <div className="text-xs space-y-0.5">
-            <div className="font-mono uppercase text-blue-200 font-semibold flex items-center gap-1.5">
+            <div className="font-mono uppercase text-pink-300 font-semibold flex items-center gap-1.5">
               <Zap className="w-3.5 h-3.5 text-amber-300" /> Everyday Route Express Pass Active
             </div>
             <div className="text-sm font-semibold">
               {activeJourney ? `${activeJourney.origin_name} → ${activeJourney.dest_name}` : 'Your Daily Pink Line Route'}
             </div>
-            <div className="text-blue-200">Earn +5 Express Credits per Face Gate Scan · Auto-syncs last-mile shuttle</div>
+            <div className="text-slate-300">Earn +5 Express Credits per Face Gate Scan · Auto-syncs last-mile shuttle</div>
           </div>
           <button
             type="button"
             disabled={busy || !capturedB64}
             onClick={() => handleVerifyGate('FACE')}
-            className="cursor-pointer min-h-[44px] px-4 py-2 text-xs font-bold bg-amber-400 text-slate-950 rounded hover:bg-amber-300 disabled:opacity-60"
+            className="cursor-pointer min-h-[44px] px-5 py-2 text-xs font-bold bg-amber-400 text-slate-950 rounded-full hover:bg-amber-300 disabled:opacity-60"
           >
             {capturedB64 ? '2-Sec Express Face Check-In' : 'Capture / Use Demo Portrait First'}
           </button>
@@ -258,7 +263,7 @@ export const BiometricKioskPanel: React.FC<Props> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Left: DigiLocker + Consented Face Enrollment */}
-        <div className="space-y-4 border border-slate-200 rounded-md p-4 bg-slate-50/50">
+        <div className="space-y-4 border border-slate-200 rounded-2xl p-4 bg-slate-50/70">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-slate-900">1. DigiLocker Aadhaar KYC (Tokenized)</h3>
             {user.digilocker_verified ? (
@@ -317,12 +322,12 @@ export const BiometricKioskPanel: React.FC<Props> = ({
             <button
               type="button"
               onClick={cameraActive ? captureFrame : startCamera}
-              className="cursor-pointer min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-slate-300 rounded hover:bg-slate-100"
+              className="cursor-pointer min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-white border border-slate-300 rounded-full hover:bg-slate-100"
             >
               <Camera className="w-4 h-4 text-blue-700" />
               {cameraActive ? 'Capture Frame' : 'Open Camera'}
             </button>
-            <label className="cursor-pointer min-h-[44px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-white border border-slate-300 rounded hover:bg-slate-100">
+            <label className="cursor-pointer min-h-[44px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-white border border-slate-300 rounded-full hover:bg-slate-100">
               <Upload className="w-4 h-4 text-blue-700" />
               Upload Photo
               <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
@@ -330,17 +335,20 @@ export const BiometricKioskPanel: React.FC<Props> = ({
             <button
               type="button"
               onClick={useDemoPortrait}
-              className="cursor-pointer min-h-[44px] px-3 py-2 text-xs font-medium bg-slate-200 text-slate-800 rounded hover:bg-slate-300"
+              className="cursor-pointer min-h-[44px] px-3.5 py-2 text-xs font-medium bg-slate-200 text-slate-800 rounded-full hover:bg-slate-300"
             >
               Use Demo Portrait
             </button>
           </div>
 
-          <div className="flex items-center gap-3">
-            <video ref={videoRef} className={`w-28 h-20 rounded border bg-black object-cover ${cameraActive ? 'block' : 'hidden'}`} muted playsInline />
+          <div className="flex items-center gap-4">
+            <video ref={videoRef} className={`w-28 h-20 rounded-2xl border bg-black object-cover ${cameraActive ? 'block' : 'hidden'}`} muted playsInline />
             <canvas ref={canvasRef} width={160} height={120} className="hidden" />
             {capturedB64 && (
-              <img src={capturedB64} alt="Captured verification preview" className="w-20 h-20 rounded border border-blue-200 object-cover" />
+              <div className="relative w-20 h-20 flex items-center justify-center">
+                <div className="absolute inset-0 rounded-full border-2 border-pink-500/70 animate-orbit-3d pointer-events-none" />
+                <img src={capturedB64} alt="Captured verification preview" className="w-16 h-16 rounded-full border-2 border-blue-400 object-cover shadow-sm" />
+              </div>
             )}
           </div>
 
@@ -372,7 +380,7 @@ export const BiometricKioskPanel: React.FC<Props> = ({
         </div>
 
         {/* Right: Station Gate Verification (Face OR QR OR Assisted) */}
-        <div className="space-y-4 border border-slate-200 rounded-md p-4">
+        <div className="space-y-4 border border-slate-200 rounded-2xl p-4 bg-white">
           <h3 className="text-sm font-semibold text-slate-900">3. Station Gate Check-In / Check-Out</h3>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>

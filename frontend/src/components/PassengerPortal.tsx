@@ -11,7 +11,7 @@ import {
 } from 'lucide-react';
 import { api } from '../api/client';
 import { Journey, OptimizationResult, Station, UserProfile } from '../types/metro';
-import { InteractiveRouteMap, ThreeCoachVisualizer } from './MetroVisuals';
+import { InteractiveRouteMap, PuneTrain3DTrack, ThreeCoachVisualizer } from './MetroVisuals';
 
 interface Props {
   user: UserProfile;
@@ -138,29 +138,32 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onR
         </div>
       </section>
 
-      {/* 4 Clean KPI Cards (Matching Reference Bento Layout) */}
+      {/* 4 Clean KPI Cards (Matching Reference Bento Layout + 3D Hover Depth) */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3.5 shadow-xs">
+        <div className="card-3d bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-3xl p-4 shadow-xs">
           <div className="text-[11px] font-medium text-slate-500">Predicted Riders (Today)</div>
           <div className="text-xl font-bold text-slate-900 font-mono mt-0.5">~50.0K</div>
           <div className="text-[11px] text-pink-700 font-medium">Pink Line Benchmark</div>
         </div>
-        <div className="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3.5 shadow-xs">
+        <div className="card-3d bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-3xl p-4 shadow-xs">
           <div className="text-[11px] font-medium text-slate-500">On-Time Performance</div>
           <div className="text-xl font-bold text-slate-900 font-mono mt-0.5">99%</div>
           <div className="text-[11px] text-emerald-700 font-medium">5-min Peak Headway</div>
         </div>
-        <div className="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3.5 shadow-xs">
+        <div className="card-3d bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-3xl p-4 shadow-xs">
           <div className="text-[11px] font-medium text-slate-500">CO₂ Saved (Est.)</div>
           <div className="text-xl font-bold text-emerald-700 font-mono mt-0.5">18%</div>
           <div className="text-[11px] text-slate-500">Mode Shift vs Cars</div>
         </div>
-        <div className="bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-2xl p-3.5 shadow-xs">
+        <div className="card-3d bg-white/90 backdrop-blur-md border border-slate-200/80 rounded-3xl p-4 shadow-xs">
           <div className="text-[11px] font-medium text-slate-500">Expected Peak</div>
           <div className="text-xl font-bold text-pink-700 font-mono mt-0.5">9–10 AM</div>
           <div className="text-[11px] text-slate-500">Hinjawadi Corridor</div>
         </div>
       </section>
+
+      {/* 3D Gliding Pink Line Train Track */}
+      <PuneTrain3DTrack subtitle="Live Pink Line Corridor · Train TS22 Running" />
 
       {/* Interactive Corridor + Live Station Crowd Bars */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

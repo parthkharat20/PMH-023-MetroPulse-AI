@@ -179,7 +179,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setSosModalOpen(true)}
-                className="cursor-pointer min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold bg-red-600 text-white rounded-lg hover:bg-red-700"
+                className="cursor-pointer min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold bg-red-600 text-white rounded-full hover:bg-red-700 shadow-xs"
               >
                 <AlertOctagon className="w-4 h-4" />
                 SOS
