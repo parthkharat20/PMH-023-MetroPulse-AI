@@ -3,11 +3,14 @@ set -euo pipefail
 
 # ==============================================================================
 # MahaCommute · MetroPulse AI — Automated Google Cloud Run Deployment Script
-# Target Project : gdp-event-dwwiy5
-# Target Region  : asia-south1
+# Uses active Cloud Shell project by default (override with PROJECT_ID=...)
 # ==============================================================================
 
-PROJECT_ID="${PROJECT_ID:-gdp-event-dwwiy5}"
+ACTIVE_DEFAULT_PROJECT="$(gcloud config get-value project 2>/dev/null || true)"
+if [[ -z "${ACTIVE_DEFAULT_PROJECT}" || "${ACTIVE_DEFAULT_PROJECT}" == "(unset)" ]]; then
+  ACTIVE_DEFAULT_PROJECT="gdp-event-2symuc"
+fi
+PROJECT_ID="${PROJECT_ID:-${ACTIVE_DEFAULT_PROJECT}}"
 REGION="${REGION:-asia-south1}"
 REPO_NAME="${REPO_NAME:-urban-mobility-repo}"
 IMAGE_TAG="${IMAGE_TAG:-$(date +%Y%m%d-%H%M%S)}"
@@ -26,7 +29,14 @@ if [[ -z "${ACTIVE_ACCOUNT}" ]]; then
 fi
 echo "    Authenticated as: ${ACTIVE_ACCOUNT}"
 
-echo "==> [2/7] Verifying billing status (will not modify billing account)..."
+echo "==> [2/7] Verifying project access & billing status (will not modify billing account)..."
+if ! gcloud projects describe "${PROJECT_ID}" --format='value(projectId)' >/dev/null 2>&1; then
+  echo "ERROR: Account ${ACTIVE_ACCOUNT} cannot access project '${PROJECT_ID}'."
+  echo "Available projects for your account:"
+  gcloud projects list --format='table(projectId,name)' || true
+  echo "Re-run with: PROJECT_ID=<your-project-id> ./deploy.sh"
+  exit 1
+fi
 BILLING_ENABLED="$(gcloud billing projects describe "${PROJECT_ID}" --format='value(billingEnabled)' 2>/dev/null || echo 'unknown')"
 echo "    Billing enabled: ${BILLING_ENABLED}"
 if [[ "${BILLING_ENABLED}" == "False" ]]; then
@@ -34,14 +44,26 @@ if [[ "${BILLING_ENABLED}" == "False" ]]; then
   exit 1
 fi
 
-echo "==> [3/7] Enabling required Google Cloud APIs (minimal cost-safe set)..."
-gcloud services enable \
-  run.googleapis.com \
-  cloudbuild.googleapis.com \
-  artifactregistry.googleapis.com \
-  secretmanager.googleapis.com \
-  iam.googleapis.com \
-  --project="${PROJECT_ID}"
+echo "==> [3/7] Checking & enabling required Google Cloud APIs..."
+REQUIRED_APIS=(
+  run.googleapis.com
+  cloudbuild.googleapis.com
+  artifactregistry.googleapis.com
+  secretmanager.googleapis.com
+  iam.googleapis.com
+)
+ENABLED_APIS="$(gcloud services list --enabled --project="${PROJECT_ID}" --format='value(config.name)' 2>/dev/null || true)"
+MISSING_APIS=()
+for api in "${REQUIRED_APIS[@]}"; do
+  if ! grep -qx "${api}" <<< "${ENABLED_APIS}"; then
+    MISSING_APIS+=("${api}")
+  fi
+done
+if [[ ${#MISSING_APIS[@]} -gt 0 ]]; then
+  gcloud services enable "${MISSING_APIS[@]}" --project="${PROJECT_ID}"
+else
+  echo "    All required APIs are already enabled."
+fi
 
 echo "==> [4/7] Ensuring Artifact Registry repository exists..."
 if ! gcloud artifacts repositories describe "${REPO_NAME}" --location="${REGION}" --project="${PROJECT_ID}" >/dev/null 2>&1; then
