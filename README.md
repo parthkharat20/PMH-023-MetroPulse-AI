@@ -1,241 +1,243 @@
-# MahaCommute — Pune Metro Pink Line Intelligence
+<div align="center">
+
+# MahaCommute · MetroPulse AI
 
 **Predict. Plan. Move.**  
-*Build with Gemini: Pune Metro Edition · Track: Urban Mobility*
+*Predictive Commuter Demand Shaping, Express Gate Pass & Feeder Sync for Pune Metro Line 3 (Pink Line)*
+
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Cloud%20Run-ec4899?style=for-the-badge&logo=googlecloud&logoColor=white)](https://urban-mobility-frontend-32hqa4yrma-el.a.run.app/)
+[![Backend API](https://img.shields.io/badge/API%20Docs-Swagger%20UI-1e40af?style=for-the-badge&logo=fastapi&logoColor=white)](https://urban-mobility-backend-32hqa4yrma-el.a.run.app/docs)
+[![Frontend](https://img.shields.io/badge/React%2019-Vite%206%20·%20Tailwind%20v4-0f172a?style=for-the-badge&logo=react&logoColor=61dafb)](#tech-stack)
+[![Backend](https://img.shields.io/badge/Python%203.13-FastAPI%20·%20Gemini%202.5-059669?style=for-the-badge&logo=python&logoColor=white)](#tech-stack)
 
 > **"Google Maps tells you where the train is right now. MahaCommute tells Pune Metro who is getting on tomorrow—and smooths out the rush before anyone gets stuck on the platform."**
 
----
-
-## 1. What Is MahaCommute? (In Plain English)
-
-Every weekday morning, thousands of commuters along **Pune Metro’s Pink Line (Maan / Hinjawadi ↔ District Court)** try to squeeze onto **3-coach trains that hold ~1,000 passengers max**.
-
-Right now, two everyday problems happen simultaneously:
-1. **Commuters fly blind:** Nobody knows if the 8:50 AM train at **Wakad Chowk** will already be packed full before it even arrives—leaving people standing on the platform or stuck in **District Court dual-QR ticket lines**.
-2. **Metro & Feeder Buses react too late:** Pune Metro and **PMPML / MetroZip** shuttle buses only find out a station is jammed *after* crowds pile up outside the gate—and waiting 12 months for IT companies to share employee HR schedules isn't realistic.
-
-### Our Approach: **User-by-User (Zero Corporate Dependency)**
-Instead of waiting for big IT firms to sign partnerships, **MahaCommute goes directly commuter by commuter**:
-* **For Everyday Commuters:** You tell Gemini your travel plan in plain English (or upload a screenshot of your weekly work roster) in 10 seconds. In return, you get exact **door-to-desk timing**, **step-by-step first-timer help**, **1-tap Women SOS safety**, optional **hands-free Face Entry check-in**, and **Green Window points** when you shift 20–30 minutes out of crowded trains.
-* **For Pune Metro & Feeder Operators:** All those individual commuter plans combine anonymously with historical ridership into a **live crystal ball**—showing **station-by-station heatmaps**, **stepwise train fullness**, **where riders risk being left behind**, and **how many PMPML/MetroZip shuttles to stage at each Hinjawadi stop**.
+</div>
 
 ---
 
-## 2. Why Pune Metro Pink Line Needs This Right Now (Verified Dec 2026 Facts)
+## Live Deployment
 
-Based on operational data verified as of **December 5, 2026** (see full field dossier in [RESEARCH_PINK_LINE.md](./docs/RESEARCH_PINK_LINE.md)):
-
-* **19 of 23 Stations Are Open Today:** Commercial service launched **Nov 4, 2026** (17 stations) and added **Balewadi High Street** & **Balewadi Phata** on **Nov 25, 2026**. Four stations (**Baner Gaon**, **Baner Pashan Link Road**, **Bhosale Nagar**, **Shivaji Nagar Line 3**) are still pending until **Jan 2027**—meaning trains pass through them non-stop, confusing first-time riders.
-* **Hard 3-Coach Ceiling:** Pink Line runs **3-coach Alstom Metropolis trains (~1,000 pax max)**. At **5-minute peak headways**, maximum directional capacity is **12,000 passengers/hour/direction** against Hinjawadi IT Park's **450,000–500,000 daily workforce**.
-* **Early Ridership Surge:** Line 3 crossed **~50,000 daily riders** (1.1M+ journeys in 27 days) and pushed **+15,000–20,000 interchange riders/day** onto Maha Metro Lines 1 & 2 at **District Court**.
-* **District Court Dual-System Bottleneck:** Lines 1 & 2 (**Maha Metro**) and Line 3 (**PITCMRL / Keolis**) currently run separate QR clearing systems—causing ticket-gate slowdowns unless commuters use the **One Pune NCMC card**.
-* **Last-Mile & Parking Reality:** **PMPML** runs 11–12 feeder bus routes and **HIA** relaunched **MetroZip** shuttles, yet commuters face irregular bus timing and **severe parking shortages** at **Wakad Chowk** and **Balewadi**.
+| Surface | URL |
+| :--- | :--- |
+| **Web Application (Frontend)** | https://urban-mobility-frontend-32hqa4yrma-el.a.run.app/ |
+| **Backend API** | https://urban-mobility-backend-32hqa4yrma-el.a.run.app |
+| **Interactive API Docs (OpenAPI / Swagger)** | https://urban-mobility-backend-32hqa4yrma-el.a.run.app/docs |
 
 ---
 
-## 3. End-to-End Workflow (For Everyday People)
+## 1. The Problem & Our Approach
 
-How a normal commuter, a first-time rider, a workplace team, and a Pune Metro controller interact inside **MahaCommute**:
+Every weekday morning, thousands of commuters along **Pune Metro Line 3 (Pink Line: Maan / Hinjawadi ↔ District Court)** travel into Hinjawadi IT Park on **3-coach trains capped at ~1,000 passengers**. Two bottlenecks collide simultaneously:
 
-```mermaid
-flowchart TD
-    START(["Commuter Opens MahaCommute"]) --> TRUST["Optional Fast Trust Setup: DigiLocker KYC Token + Opt-In Face Entry or QR"]
-    TRUST --> INPUT["Type Plan in Plain English OR Upload Roster Screenshot"]
-    INPUT --> GEMINI["Gemini AI Maps Workplace to Exact Pink Line Stop + Skips WFH Days"]
-    GEMINI --> CHECK{"Is Train > 80% Full on Your Route?"}
+1. **Commuters fly blind:** Riders at stations like **Wakad Chowk** don't know if an incoming train is already full—resulting in platform left-behinds and **District Court dual-QR ticket queues**.
+2. **Transit & feeder buses react too late:** Pune Metro and **PMPML / HIA MetroZip** shuttle operators only discover congestion *after* crowds pile up at exit gates—and waiting months for IT companies to hand over HR employee rosters isn't realistic.
 
-    CHECK -->|"Yes & User Is Flexible"| GREEN["Anti-Herd Green Window Offer: Shift 20-30m for Seat + Green Credits"]
-    CHECK -->|"No OR Fixed Time"| CONFIRM["Door-to-Desk Timeline + One Pune NCMC & Safe-Coach Tip"]
-    GREEN --> CONFIRM
+### Our Solution: **Commuter-by-Commuter (Zero HR Dependency)**
 
-    CONFIRM --> SAVE["User Confirms Task -> Live Database Updates Instantly"]
-    SAVE --> GUIDE["1st-Timer Guided Navigation: 4 Skipped Stops + District Court Walk + Feeder Bus"]
-    SAVE --> GATE["At Station: Hands-Free Face Entry Check-In OR QR Scan"]
+Instead of waiting for enterprise HR integrations, **MahaCommute** works directly with individual riders and rolls up anonymous demand signals in real time:
 
-    GATE -->|"Updates Reliability Score P_u"| ENGINE["Deterministic Python Engine + Stepwise Link-Load Physics"]
-    SAVE --> ENGINE
-
-    START --> SAFETY["1-Tap Women SOS Button OR Submit Complaint (Auto-Triaged by Gemini)"]
-    SAFETY --> CMD["Metro Authority Command Centre"]
-    ENGINE --> CMD
-
-    CMD --> VIEWS["Live 23-Station Heatmap + Stepwise Corridor Bar + PMPML Feeder Alerts + What-If Sim"]
-    ENGINE --> CORP["Company View (Bottom-Up Anonymous Rollup: Shift Waves + CO2 Saved)"]
-```
+| Capability | Traditional Transit / Maps Apps | MahaCommute · MetroPulse AI |
+| :--- | :--- | :--- |
+| **Visibility** | Shows live location *after* crowds form | Predicts station & train fullness **before** tomorrow's rush |
+| **Crowding Relief** | Everyone gets routed to the same peak train | **Green Window** nudges stagger flexible riders 20–30 min for seats + credits |
+| **First-Timer Clarity** | Generic station list | Warns about the **4 skipped Jan-2027 stops**, District Court walk & NCMC card |
+| **Station Entry** | Ticket queue bottlenecks | Optional **2-Sec Express Face Gate** + instant **QR Pass Fallback** |
+| **Last-Mile Buses** | Fixed static bus timetables | Alerts **PMPML & MetroZip** 15 min ahead with projected arrival headcounts |
+| **Corporate Insights** | Requires sensitive HR data exports | Bottom-up **anonymous** shift-wave & CO₂ savings rollups |
 
 ---
 
-## 4. End-to-End System Architecture
+## 2. Verified Pune Metro Pink Line Context (Dec 2026)
+
+Built on verified field research (see [RESEARCH_PINK_LINE.md](./docs/RESEARCH_PINK_LINE.md)):
+
+* **19 of 23 Stations Active:** Commercial service runs across 19 active stations (including **Balewadi High Street** & **Balewadi Phata**, opened Nov 25, 2026). Four stations (**Baner Gaon**, **Baner Pashan Link Road**, **Bhosale Nagar**, **Shivaji Nagar Line 3**) remain pending until **Jan 2027**, meaning trains pass through them non-stop.
+* **Hard 3-Coach Ceiling:** 3-coach Alstom Metropolis trainsets carry **~1,000 passengers max** (~12,000 pax/hr/direction at 5-minute peak headways) serving Hinjawadi IT Park's **450,000–500,000 daily workforce**.
+* **District Court Interchange:** Line 3 (**PITCMRL / Keolis**) and Lines 1 & 2 (**Maha Metro**) operate separate QR clearing systems—making the **One Pune NCMC card** essential for fast transfers.
+* **Last-Mile Reality:** Integrates **PMPML** feeder routes and **HIA MetroZip** shuttles while flagging parking constraints at **Wakad Chowk** and **Balewadi**.
+
+---
+
+## 3. Application Walkthrough (6 Integrated Surfaces)
+
+Switch between commuter personas (**Priya Deshmukh** · Daily Infosys Flex, **Amit Kulkarni** · Daily Wipro Fixed, **Sneha Nair** · Occasional / 1st-Time Rider) in the header:
+
+1. **`Plan Ride` — Gemini AI Natural-Language & Roster Planner**
+   * Type a commute in plain English or upload a weekly roster image (`POST /api/ai/plan`).
+   * Maps workplaces (*Infosys Ph-2*, *Wipro Ph-2*, *TCS Sahyadri Park*) to the exact active Pink Line stop, skips WFH days, and offers **Anti-Herd Green Windows** when peak trains exceed capacity.
+2. **`Express Gate` — Privacy-First 1-to-1 Face Pass & QR Fallback**
+   * **Zero HR Tracking · No CCTV Crowd Search · No Photos Retained:** Tokenized DigiLocker KYC (`HMAC-SHA256`), isolated template storage, and 1-tap revocation.
+   * Includes **1-to-1 Face Check-In/Out**, an instant **QR Pass Fallback** generator displaying a scannable gate pass card below the panel, and **Staff-Assisted** check-in.
+3. **`Live Map` — Interactive 23-Station Corridor & First-Timer Guide**
+   * Visualizes all **19 operational** vs. **4 pending Jan-2027** stations with District Court transfer steps, safe-coach guidance, and feeder connections.
+4. **`Bus & Work` — PMPML / MetroZip Dispatch & Anonymous Corporate Rollup**
+   * **Feeders View:** 1-click schedule approval that synchronizes shuttle departures with incoming metro waves and cuts average wait times.
+   * **Corporate View:** Aggregate shift waves and Scope-3 CO₂ savings with zero individual employee PII exposed.
+5. **`Metro Ops` — Authority Command Centre & Digital Twin Simulator**
+   * Live **North Star KPI (`Total Passenger-Hours Saved`)**, **23-station demand heatmap**, **06:00–22:00 stepwise corridor load scrubber**, real-time **SSE event stream**, and a **What-If Simulator** (e.g., activating the 4 pending stations, monsoon surges, or staggered shifts) with Gemini operational briefs.
+6. **`Help & SOS` + Global `Women SOS` — Safety & AI Grievance Triage**
+   * Always-accessible red **Women SOS** modal routes **P0 Emergency** alerts straight to **Metro Ops / RPF Safety Desk**.
+   * Automated Gemini grievance classification, priority assignment (`P0–P4`), and duplicate clustering.
+
+---
+
+## 4. End-to-End Architecture & Data Flow
 
 ```mermaid
 flowchart LR
-    UI["React 19 + Vite + Tailwind v4 (Commuter | 1st-Timer | Company | Metro Ops)"] -->|"JSON & Image Upload"| API["FastAPI Backend (Python 3.13 + Pydantic v2)"]
-    API -->|"NL Parse, Roster Vision, Complaint Triage, Ops Brief"| GEM["Google Gemini API (google-genai: Flash & Pro)"]
-    API -->|"Deterministic Forecast, Stepwise Load, Anti-Herd Math"| PY["NumPy / Pandas Capacity Engine"]
-    API -->|"SQLAlchemy 2.0"| DB["SQLite (Local) / PostgreSQL (Cloud SQL)"]
-    API -->|"Tokenized KYC & Audit"| SEC["HMAC-SHA256 Privacy Boundary"]
+    UI["React 19 + Vite 6 SPA (Nginx / Cloud Run)"] -->|"/api/* & SSE /api/events"| API["FastAPI Backend (Python 3.13 + Pydantic v2)"]
+    API -->|"NL Parse, Roster Vision, Triage, Ops Brief"| GEM["Google Gemini API (google-genai: Flash & Pro)"]
+    API -->|"Stepwise Link-Load & Anti-Herd Math"| PY["NumPy / Pandas Capacity Engine"]
+    API -->|"SQLAlchemy 2.0"| DB["SQLite (Container) / PostgreSQL (Cloud SQL)"]
+    API -->|"Tokenized KYC & Isolated Templates"| SEC["HMAC-SHA256 Privacy Boundary"]
 ```
 
-### Live Feedback Sequence: One Tap on Commuter's Phone Updates Metro Ops
+### Live Feedback Loop: Commuter Tap → Control Room Update
 
 ```mermaid
 sequenceDiagram
     actor Priya as "Commuter (Priya - Infosys Ph2)"
     participant App as "React Frontend"
-    participant API as "FastAPI + Python Engine"
+    participant API as "FastAPI + Capacity Engine"
     participant Gemini as "Gemini 2.5 Flash"
-    participant Ops as "Metro Authority Command"
+    participant Ops as "Metro Ops Command"
 
     Priya->>App: "Infosys Phase 2 by 10 AM from District Court, Wed WFH"
-    App->>API: POST /api/ai/parse-schedule
-    API->>Gemini: Extract structured JSON + map Infosys Ph2 -> Hinjawadi Ph-II Circle-II
-    Gemini-->>API: Validated ParsedSchedule JSON
-    API->>API: Check 08:50 AM Link Load -> 94% Full at Wakad (Left-Behind Risk!)
-    API-->>App: Offer 08:25 AM Anti-Herd Green Window (61% load, +25 credits)
-    Priya->>App: Taps "Accept 08:25 AM Green Window"
-    App->>API: POST /api/tasks
-    API->>API: Recompute Stepwise Load & Feeder Bus Needs
-    Ops-->>Ops: Live Heatmap Cools 08:50 Peak & Updates Infosys Ph2 Shuttle Count
+    App->>API: POST /api/ai/plan
+    API->>Gemini: Extract JSON + map Infosys Ph2 -> hinjawadi_ph2_c2
+    Gemini-->>API: Validated GeminiPlanExtract
+    API-->>App: Offer Green Window slot + Green Credits
+    Priya->>App: Confirms Journey
+    App->>API: POST /api/journeys
+    API->>Ops: SSE event_bus pushes live forecast & feeder update
 ```
 
 ---
 
-## 5. What the Commuter Actually Sees (Seamless UX Design)
+## 5. Tech Stack
 
-A normal person shouldn't have to learn transit jargon or fill out 10-field forms. **MahaCommute** is designed to feel effortless:
-
-1. **One-Box Home Screen (Zero Forms):** Open the app and see one friendly box: *"Where & when do you need to reach?"* — type in plain English, snap a roster screenshot, or tap a quick starter chip (*"Infosys Ph-2 by 10 AM"*, *"First time on Pink Line"*).
-2. **Live "My Next Ride" Card:** One calm strip at the top showing your entire trip at a glance:
-   `Leave Home 08:35 AM` $\rightarrow$ `Board 08:52 AM (District Court)` $\rightarrow$ `Coach 1` $\rightarrow$ `Use One Pune NCMC` $\rightarrow$ `PMPML Feeder outside Exit B`, plus a **1-Tap Gate Check-In (Face or QR)** button.
-3. **1-Tap Green Window Swap:** If your train looks packed, you get a clean side-by-side comparison (`08:50 AM: 94% Full` vs. `08:25 AM: 61% Full • Seat Likely +25 Credits`) — tap **Switch** once and you're done.
-4. **No Forced Sign-Up Walls:** You can plan your ride and view first-timer directions immediately. **DigiLocker KYC** and **Face Entry** are offered optionally *after* your first trip as a 1-tap *"Skip Gate Queues"* upgrade.
-5. **1-Tap Safety & 10-Second Civic Feedback:**
-   * A **Red `SOS` button** stays pinned at the top of every screen — 1 tap opens 4 quick emergency tiles (no typing needed in a panic).
-   * Trips after **8:30 PM** automatically show a **Safe-Coach (Front Car) & Well-Lit Exit** badge.
-   * Reporting a delayed feeder bus or crowded coach takes **2 taps** using visual icon tiles.
+* **Frontend:** React 19 · TypeScript · Vite 6 · Tailwind CSS v4 · Recharts · Lucide React · `qrcode.react`
+* **Backend:** Python 3.13 (`uv`) · FastAPI · Pydantic v2 · SQLAlchemy 2.0 · NumPy · Pandas · Pillow
+* **AI:** Google `google-genai` SDK (`gemini-2.5-flash` & `gemini-2.5-pro`) with structured JSON outputs and deterministic offline fallback
+* **Containers & Cloud:** Multi-stage Dockerfiles · Nginx (`nginx-unprivileged`) · Docker Compose · Google Cloud Build · Google Cloud Run (`asia-south1`) · Google Artifact Registry · Google Secret Manager
 
 ---
 
-## 6. Every Feature Explained Simply
-
-### A. For Individual Commuters (`User-by-User`)
-1. **Gemini Intelligent Task Scheduling:** Type naturally (*"Reach Wipro Phase 2 by 9:30 AM from Aundh, Mon–Thu"*) or snap a photo of your weekly office roster. Gemini resolves the **exact active station** (out of 8 Hinjawadi/Maan stops), skips WFH/holidays, and asks you to confirm before saving.
-2. **Anti-Herd "Green Window" Nudges:** Instead of telling *everyone* to take the 8:30 AM train (which just creates a jam at 8:30 AM!), MahaCommute staggers flexible commuters individually (`8:15 AM`, `8:30 AM`, `9:15 AM`) so seats stay open and peaks stay flat.
-3. **1st-Time Commuter Guided Navigation:** Built specifically for first-time Pink Line riders—alerts you about the **4 non-stop pending stations**, guides your **150m District Court interchange walk**, warns when to use the **One Pune NCMC card** instead of Dual-QR tickets, and shows the exact **PMPML / MetroZip feeder bus** outside your exit gate.
-4. **DigiLocker-Based Aadhaar Verification (Zero Raw Data Saved):** Optional 1-tap DigiLocker consent flow creates an encrypted **HMAC-SHA256 KYC badge** without ever storing Aadhaar numbers.
-5. **Opt-In Face Entry Check-In + QR Fallback:** Consenting commuters can breeze through station entry via webcam/photo **Face Entry Check-In** (like *DigiYatra*)—or always use the standard **QR Check-In**. One tap deletes your face profile anytime.
-6. **1-Tap Women SOS + Safe-Coach Mode:** Always visible in the top bar. Sends an instant verified alert (with station, direction, and KYC trust badge) straight to **Metro Authority Ops** to dispatch RPF/station security. Late-evening commuters (`> 8:30 PM`) automatically get **Front-Coach (near operator) & well-lit exit** tips.
-7. **Gemini-Triaged Complaint Register:** Report crowded coaches, missing feeder buses, dual-QR delays, or lack of parking in 10 seconds. Gemini automatically classifies severity and groups duplicate reports for station managers.
-
-### B. For Workplaces (`Company Interface` — Zero HR Uploads Needed)
-* **Bottom-Up Collective Insights:** Individual riders optionally tag their workplace (`Infosys`, `Wipro`, `TCS`, etc.). Once a threshold of commuters join, MahaCommute automatically generates an **anonymized shift-wave dashboard**—showing peak arrival pressure, **Scope-3 CO₂ avoided**, and how staggering shifts by 30 minutes cuts crowding—without exposing any employee's personal schedule.
-
-### C. For Pune Metro & Feeder Operators (`Metro Authority Command Centre`)
-* **23-Station × Hour `Heatmap`:** Clearly separates **Scheduled ($S$)**, **Expected Show-ups ($S_{\text{eff}}$)**, **Unscheduled Riders ($U_{\text{adj}}$)**, and **Total Forecast ($D$)** with `[p10–p90]` confidence intervals across all 19 active + 4 upcoming stations.
-* **`Stepwise Heatmap` (Corridor Physics + Time Scrubber):** Drag the `06:00 → 22:00` slider to watch morning/evening rush waves move station-by-station against the **1,000-pax 3-coach limit**, pinpointing exact **Platform Left-Behind Risk** (e.g., Wakad Chowk).
-* **PMPML & MetroZip Feeder Dispatch Alerts:** Tells shuttle operators *how many* buses to stage at `Hinjawadi Phase II - Circle II` or `Maan` 15 minutes before the metro wave arrives.
-* **AI What-If Simulator:** Test *"What if 500 extra IT staff commute tomorrow?"*, *"Monsoon road flooding spike"*, or **"Jan 2027: Activate the 4 Pending Stations (`Baner Gaon`, `Shivaji Nagar`, etc.)"**—with deterministic Python math and a plain-English Gemini operational action brief.
-
----
-
-## 7. Tech Stack
-
-* **Frontend:** React 19 · Vite · TypeScript · Tailwind CSS v4 · Lucide React · Recharts · `qrcode.react`
-* **Backend:** Python 3.13 (`uv`) · FastAPI · Pydantic v2 · SQLAlchemy 2.0 · NumPy · Pandas
-* **AI:** Google `google-genai` SDK (`gemini-2.5-flash` & `gemini-2.5-pro`) with strict Pydantic JSON Schemas + offline tunnel fallback
-* **Database:** SQLite (local/hackathon) $\leftrightarrow$ PostgreSQL / Cloud SQL (`DATABASE_URL`)
-* **Hosting:** Multi-stage `Dockerfile` $\rightarrow$ Google Cloud Run (`asia-south1`)
-
----
-
-## 8. Repository Structure
+## 6. Repository Structure
 
 ```text
-Maha-Metro/
-├── README.md                         # Layman guide, UX design, workflows & architecture
-├── .gitignore                        # Secret, venv, DB & build exclusions
-├── .env.example                      # Environment variable template
-└── docs/
-    ├── SPEC_AND_ARCHITECTURE.md      # Full ER diagram, state flows, math, UX & API contracts
-    └── RESEARCH_PINK_LINE.md         # Verified Dec 2026 Pink Line & global TDM research
+PMH-023-MetroPulse-AI/
+├── frontend/                       # React 19 + Vite 6 + Tailwind v4 SPA
+│   ├── src/
+│   │   ├── api/client.ts           # Typed API client (/api/*)
+│   │   ├── components/             # Plan, Express Gate, Live Map, Bus & Work, Metro Ops, Help & SOS
+│   │   └── types/metro.ts
+│   ├── Dockerfile                  # Multi-stage Node 22 -> nginx-unprivileged
+│   └── nginx.conf.template         # Reverse proxy for /api/* (SSE-safe) & SPA fallback
+├── backend/                        # FastAPI + AI + Capacity Forecasting Engine
+│   ├── app/
+│   │   ├── routers/                # commuter.py & portals.py REST + SSE endpoints
+│   │   ├── services/               # gemini_service, optimizer_service, forecast_engine, digital_twin, verification_service, event_bus
+│   │   ├── config.py               # Pydantic Settings + CORS parsing
+│   │   ├── database.py             # SQLAlchemy engine & session setup
+│   │   ├── models.py               # ORM tables (incl. isolated BiometricTemplate)
+│   │   ├── schemas.py              # Pydantic v2 & Gemini schemas
+│   │   ├── seed_data.py            # Verified 23 Pink Line stations & demo cohorts
+│   │   └── main.py                 # FastAPI app, lifespan seeding, CORS & /api/health
+│   ├── Dockerfile                  # Multi-stage Python 3.13 + uv non-root container
+│   ├── pyproject.toml & uv.lock
+│   └── requirements.txt
+├── docs/
+│   ├── SPEC_AND_ARCHITECTURE.md    # ER diagrams, equations, contracts & security boundaries
+│   └── RESEARCH_PINK_LINE.md       # Verified Dec 2026 Pink Line & global TDM dossier
+├── Dockerfile                      # Optional unified single-container build
+├── docker-compose.yml              # Local multi-container stack (frontend + backend)
+├── cloudbuild.yaml                 # CI/CD build, push & Cloud Run wiring pipeline
+├── deploy.sh                       # One-command Cloud Shell deployment script
+└── .env.example                    # Environment variable template
 ```
 
 ---
 
-## 9. Documentation Index
+## 7. Quick Start
 
-* **[SPEC_AND_ARCHITECTURE.md](./docs/SPEC_AND_ARCHITECTURE.md):** Complete ER database diagram, task/SOS state machines, deterministic `D = Σ P_u + U_adj` & Stepwise Link-Load equations, Pydantic Gemini schemas, DPDP security boundaries, REST endpoints, seamless UX architecture, and Cloud Run deployment spec.
-* **[RESEARCH_PINK_LINE.md](./docs/RESEARCH_PINK_LINE.md):** Verified 23-station Pink Line table (19 active vs. 4 Jan-2027 stations), rolling stock limits, District Court interchange data, Hinjawadi feeder routes, and global demand-shaping case studies (Singapore, Hong Kong, Tokyo, BART).
+### Option A: Local Development (Bare Metal)
 
----
-
-## 10. Production Deployment (Docker & Google Cloud Run)
-
-### Deployment Architecture
-
-```text
-Internet / Browser
-       │
-       ▼
-urban-mobility-frontend (Cloud Run · asia-south1 · nginx-unprivileged · 512 MiB · 0–2 instances)
-   ├── Serves React 19 + Vite static bundle (/)
-   ├── Healthcheck (/healthz)
-   └── Proxies /api/* (incl. SSE /api/events) ──► urban-mobility-backend
-                                                          │
-                                                          ▼
-                                     urban-mobility-backend (Cloud Run · asia-south1 · FastAPI · 1 GiB · 0–2 instances)
-                                        ├── Python 3.13 + NumPy/Pandas + SQLAlchemy 2.0 (SQLite / Cloud SQL)
-                                        ├── In-process Gemini AI Service (google-genai)
-                                        ├── Healthcheck (/api/health, /healthz) & Swagger (/docs)
-                                        └── Secrets injected via Google Secret Manager
+**Backend:**
+```bash
+cd backend
+cp ../.env.example .env   # Optional: add GEMINI_API_KEY (works without it via deterministic fallback)
+uv sync
+uv run uvicorn app.main:app --reload --port 8000
 ```
 
-### Environment Variables Reference
+**Frontend:**
+```bash
+cd frontend
+npm install
+npm run dev
+```
+Open `http://localhost:5173` (API docs at `http://127.0.0.1:8000/docs`).
 
-| Variable | Service | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `GEMINI_API_KEY` | Backend | `""` | Google Gemini API key (stored in Secret Manager `gemini-api-key` in prod). Falls back deterministically if unset. |
-| `GEMINI_MODEL_FAST` | Backend | `gemini-2.5-flash` | Gemini model for NL commute parsing, vision & grievance triage. |
-| `GEMINI_MODEL_REASONING` | Backend | `gemini-2.5-pro` | Gemini model for complex reasoning tasks. |
-| `DATABASE_URL` | Backend | `sqlite:////app/data/mahacommute.db` | SQLAlchemy DB URL (SQLite inside container or PostgreSQL). |
-| `KYC_HMAC_SECRET` | Backend | dev fallback | 32-byte secret for salted HMAC-SHA256 DigiLocker tokens (`kyc-hmac-secret` in Secret Manager). |
-| `CORS_ORIGINS` | Backend | `http://localhost:5173,...` | Comma-separated allowed CORS origins (automatically locked to the Frontend Cloud Run URL by `deploy.sh`). |
-| `APP_ENV` | Backend | `development` | `development` or `production`. |
-| `PORT` | Both | `8080` | Injected automatically by Google Cloud Run. |
-| `BACKEND_URL` | Frontend | `http://backend:8080` | Target URL used by Nginx `/api/` reverse proxy. |
-| `VITE_API_BASE_URL` | Frontend (Build) | `""` | Optional direct API origin; leave empty to use same-origin `/api` proxy. |
-
-### Local Docker Compose
+### Option B: Local Docker Compose
 
 ```bash
 cp .env.example .env
-# Optionally set GEMINI_API_KEY in .env
 docker compose up --build
 ```
-* Frontend: `http://localhost:3000`
-* Backend API & Swagger Docs: `http://localhost:8000/docs`
-* Health checks: `http://localhost:8000/api/health` and `http://localhost:3000/healthz`
+* **Frontend:** `http://localhost:3000`
+* **Backend API & Swagger Docs:** `http://localhost:8000/docs`
+* **Backend Health Check:** `http://localhost:8000/api/health`
 
-### One-Command Google Cloud Run Deployment (Cloud Shell)
-
-Target project: `gdp-event-dwwiy5` · Region: `asia-south1`
+### Option C: Deploy to Google Cloud Run (Cloud Shell)
 
 ```bash
 chmod +x deploy.sh
 ./deploy.sh
 ```
+`deploy.sh` automatically detects your active `gcloud` project, verifies billing, enables required APIs, sets up Artifact Registry & Secret Manager (`gemini-api-key`, `kyc-hmac-secret`), builds both containers via `cloudbuild.yaml`, deploys `urban-mobility-backend` and `urban-mobility-frontend` to `asia-south1` (scale-to-zero, `0–2` instances), and wires CORS + `BACKEND_URL` automatically.
 
-### Post-Hackathon Resource Cleanup (Cost Protection)
+---
+
+## 8. Environment Variables
+
+| Variable | Service | Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GEMINI_API_KEY` | Backend | `""` | Google Gemini API key (stored in Secret Manager in production). Falls back deterministically if unset. |
+| `GEMINI_MODEL_FAST` | Backend | `gemini-2.5-flash` | Model for NL commute extraction, roster vision & grievance triage. |
+| `GEMINI_MODEL_REASONING` | Backend | `gemini-2.5-pro` | Model for deeper operational reasoning. |
+| `DATABASE_URL` | Backend | `sqlite:///./mahacommute.db` | SQLAlchemy DB connection string (`/app/data/mahacommute.db` in Docker). |
+| `KYC_HMAC_SECRET` | Backend | Dev default | 32-byte secret for salted `HMAC-SHA256` DigiLocker KYC tokens. |
+| `CORS_ORIGINS` | Backend | `http://localhost:5173,...` | Comma-separated allowed origins (auto-locked to Frontend Cloud Run URL in prod). |
+| `APP_ENV` | Backend | `development` | `development` or `production`. |
+| `PORT` | Both | `8080` | Listening port (automatically injected by Cloud Run). |
+| `BACKEND_URL` | Frontend | `http://backend:8080` | Upstream backend URL used by Nginx `/api/` proxy. |
+| `VITE_API_BASE_URL` | Frontend (Build) | `""` | Optional direct API origin; leave blank to use same-origin `/api` proxy. |
+
+---
+
+## 9. Post-Hackathon Cloud Resource Cleanup
+
+To avoid ongoing charges after your demo/event:
 
 ```bash
-gcloud run services delete urban-mobility-frontend --region=asia-south1 --project=gdp-event-dwwiy5 --quiet
-gcloud run services delete urban-mobility-backend --region=asia-south1 --project=gdp-event-dwwiy5 --quiet
-gcloud artifacts repositories delete urban-mobility-repo --location=asia-south1 --project=gdp-event-dwwiy5 --quiet
-gcloud secrets delete gemini-api-key --project=gdp-event-dwwiy5 --quiet
-gcloud secrets delete kyc-hmac-secret --project=gdp-event-dwwiy5 --quiet
+gcloud run services delete urban-mobility-frontend --region=asia-south1 --quiet
+gcloud run services delete urban-mobility-backend --region=asia-south1 --quiet
+gcloud artifacts repositories delete urban-mobility-repo --location=asia-south1 --quiet
+gcloud secrets delete gemini-api-key --quiet
+gcloud secrets delete kyc-hmac-secret --quiet
 ```
 
 ---
 
-*Built with Gemini for Pune Metro Pink Line commuters and operators — **MahaCommute**.*
+## 10. Deep-Dive Documentation
+
+* **[SPEC_AND_ARCHITECTURE.md](./docs/SPEC_AND_ARCHITECTURE.md):** Complete ER diagram, state machines, mathematical demand & link-load formulas, Pydantic Gemini schemas, and DPDP privacy boundaries.
+* **[RESEARCH_PINK_LINE.md](./docs/RESEARCH_PINK_LINE.md):** Verified 23-station Pink Line dataset, rolling stock limits, District Court interchange data, Hinjawadi feeders, and global TDM benchmarks.
+
+---
+
+<div align="center">
+Built with Google Gemini & Cloud Run for Pune Metro Line 3 commuters and operators — <strong>MahaCommute · MetroPulse AI</strong>.
+</div>
