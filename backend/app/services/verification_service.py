@@ -223,10 +223,13 @@ def process_station_verification(
     elapsed_mins = None
     offset_mins = 2
 
+    if event_type == "CHECK_IN":
+        user.reliability_score = round(min(0.98, user.reliability_score + 0.02), 3)
+        user.green_credits += 5 if verification_method == "FACE" else 2
+
     if journey:
         if event_type == "CHECK_IN":
             journey.status = "CHECKED_IN"
-            user.reliability_score = round(min(0.98, user.reliability_score + 0.02), 3)
         elif event_type == "CHECK_OUT":
             prior_in = (
                 db.query(CheckInEvent)
@@ -279,6 +282,8 @@ def process_station_verification(
         "adapter_label": evt.adapter_label,
         "arrival_offset_minutes": evt.arrival_offset_minutes,
         "elapsed_station_minutes": evt.elapsed_station_minutes,
+        "green_credits": user.green_credits,
+        "privacy_guarantee": "Employer never receives check-in timestamps or personal travel logs.",
         "idempotent_replay": False,
         "source": "DEMO",
     }

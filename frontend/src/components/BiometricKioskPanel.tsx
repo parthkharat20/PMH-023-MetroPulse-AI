@@ -2,6 +2,8 @@ import React, { useRef, useState } from 'react';
 import {
   Camera,
   CheckCircle2,
+  EyeOff,
+  Lock,
   QrCode,
   ShieldAlert,
   ShieldCheck,
@@ -9,6 +11,7 @@ import {
   Upload,
   UserCheck,
   LogOut,
+  Zap,
 } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { api } from '../api/client';
@@ -185,13 +188,58 @@ export const BiometricKioskPanel: React.FC<Props> = ({
             {showKioskMode ? 'Station Check-In / Check-Out Kiosk' : 'Trust, DigiLocker KYC & 1-to-1 Face Entry'}
           </span>
           <h2 className="text-lg font-semibold text-slate-900 mt-1.5">
-            {showKioskMode ? 'Passenger-Initiated Station Verification' : 'Optional Express Gate Verification'}
+            {showKioskMode ? 'Passenger-Initiated Station Verification' : '2-Second Express Gate Pass for Everyday Riders'}
           </h2>
         </div>
         <span className="text-xs font-mono px-2.5 py-1 rounded bg-amber-50 text-amber-800 border border-amber-200">
           SIMULATED DEMO BIOMETRIC ADAPTER
         </span>
       </div>
+
+      {/* Zero-Hesitation Privacy Guarantees for Everyday Corporate Commuters */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+        <div className="flex items-start gap-2 p-2.5 rounded bg-emerald-50/70 border border-emerald-200 text-emerald-950">
+          <EyeOff className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+          <div>
+            <strong>Zero HR / Boss Tracking:</strong> Your company never sees when you scan in or out.
+          </div>
+        </div>
+        <div className="flex items-start gap-2 p-2.5 rounded bg-blue-50/70 border border-blue-200 text-blue-950">
+          <Lock className="w-4 h-4 text-blue-700 shrink-0 mt-0.5" />
+          <div>
+            <strong>No CCTV Face Search:</strong> Only checks your own template when you tap at the gate.
+          </div>
+        </div>
+        <div className="flex items-start gap-2 p-2.5 rounded bg-slate-50 border border-slate-200 text-slate-800">
+          <Trash2 className="w-4 h-4 text-slate-700 shrink-0 mt-0.5" />
+          <div>
+            <strong>No Photos Retained:</strong> 1-tap delete anytime; QR &amp; NCMC always remain valid.
+          </div>
+        </div>
+      </div>
+
+      {/* 1-Tap Everyday Route Express Pass */}
+      {user.consent_face_checkin && (
+        <div className="p-3.5 rounded-lg bg-blue-900 text-white flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs space-y-0.5">
+            <div className="font-mono uppercase text-blue-200 font-semibold flex items-center gap-1.5">
+              <Zap className="w-3.5 h-3.5 text-amber-300" /> Everyday Route Express Pass Active
+            </div>
+            <div className="text-sm font-semibold">
+              {activeJourney ? `${activeJourney.origin_name} → ${activeJourney.dest_name}` : 'Your Daily Pink Line Route'}
+            </div>
+            <div className="text-blue-200">Earn +5 Express Credits per Face Gate Scan · Auto-syncs last-mile shuttle</div>
+          </div>
+          <button
+            type="button"
+            disabled={busy || !capturedB64}
+            onClick={() => handleVerifyGate('FACE')}
+            className="cursor-pointer min-h-[44px] px-4 py-2 text-xs font-bold bg-amber-400 text-slate-950 rounded hover:bg-amber-300 disabled:opacity-60"
+          >
+            {capturedB64 ? '2-Sec Express Face Check-In' : 'Capture / Use Demo Portrait First'}
+          </button>
+        </div>
+      )}
 
       {statusMsg && (
         <div
