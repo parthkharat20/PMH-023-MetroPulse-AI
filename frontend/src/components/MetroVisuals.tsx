@@ -1,21 +1,13 @@
 import React from 'react';
 import { Station } from '../types/metro';
 
-/** Pune Maha Metro / Line 3 Crest Logo (Clean Navy & White with subtle Pink Line ribbon) */
-export const PuneMetroLogo: React.FC<{ className?: string }> = ({ className = 'w-9 h-9' }) => (
-  <svg viewBox="0 0 48 48" fill="none" className={className} aria-hidden="true">
-    <rect width="48" height="48" rx="12" fill="#1E3A8A" />
-    {/* Subtle Pink Line 3 ribbon */}
-    <path d="M6 34.5H42" stroke="#EC4899" strokeWidth="3" strokeLinecap="round" />
-    <path d="M13 36L16 41M35 36L32 41" stroke="#93C5FD" strokeWidth="2" strokeLinecap="round" />
-    {/* Sleek Metro Coach Front */}
-    <rect x="12" y="10" width="24" height="21" rx="6" fill="#FFFFFF" />
-    <rect x="15.5" y="14" width="17" height="8" rx="2.5" fill="#0F172A" />
-    <path d="M15 26.5H33" stroke="#EC4899" strokeWidth="2" strokeLinecap="round" />
-    <circle cx="17.5" cy="28.5" r="1.5" fill="#F59E0B" />
-    <circle cx="30.5" cy="28.5" r="1.5" fill="#F59E0B" />
-    <path d="M20 7H28" stroke="#93C5FD" strokeWidth="2" strokeLinecap="round" />
-  </svg>
+/** Official Pune Metro Logo Emblem */
+export const PuneMetroLogo: React.FC<{ className?: string }> = ({ className = 'w-10 h-10' }) => (
+  <img
+    src="/pune-metro-logo.png"
+    alt="Pune Metro"
+    className={`${className} rounded-xl bg-white object-contain p-0.5 border border-slate-200`}
+  />
 );
 
 /** Interactive Visual 3-Coach Alstom Metropolis Train Occupancy Strip */

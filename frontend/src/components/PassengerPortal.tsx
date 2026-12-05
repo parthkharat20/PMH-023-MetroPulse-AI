@@ -95,9 +95,9 @@ export const PassengerPortal: React.FC<Props> = ({ user, stations, journeys, onR
       {/* Clean Pune Metro Hero Banner (Restrained Neutral-Navy Look) */}
       <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-slate-900 text-white min-h-[148px] flex items-center">
         <img
-          src="/pune-metro-hero.jpg"
-          alt="Pune Metro Line 3 train on elevated viaduct"
-          className="absolute inset-0 w-full h-full object-cover opacity-55"
+          src="/pune-pink-line-train.jpg"
+          alt="Real Pune Metro Line 3 Pink Line train at station platform"
+          className="absolute inset-0 w-full h-full object-cover opacity-65"
           onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
         />
         <div className="relative z-10 p-5 w-full bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-transparent flex flex-wrap items-center justify-between gap-4">

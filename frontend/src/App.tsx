@@ -89,7 +89,13 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col md:flex-row pb-16 md:pb-0">
+    <div className="relative min-h-screen bg-slate-50/90 text-slate-900 flex flex-col md:flex-row pb-16 md:pb-0">
+      {/* Subtle Real Pune Pink Line Train Background */}
+      <div
+        aria-hidden="true"
+        className="fixed inset-0 -z-10 bg-cover bg-center opacity-15 pointer-events-none"
+        style={{ backgroundImage: "url('/pune-pink-line-train.jpg')" }}
+      />
       {/* Desktop Web App Sidebar */}
       <aside className="hidden md:flex md:w-60 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-30">
         <div className="p-4 border-b border-slate-100 flex items-center gap-3">
